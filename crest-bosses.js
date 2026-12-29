@@ -623,9 +623,16 @@ const NAMES = `
 /* the Warden: broken once, straight through, and held together. The crack still leaks */
 .t-warden{font-family:"Grenze Gotisch",serif;font-weight:800;--s:1.2;letter-spacing:.015em;--ink:#0a0418;--deep:#1d0a45;--rim:#d9b3ff;--glow:#a64dff;--fill:linear-gradient(#fff 0,#efe0ff 34%,#b47aff 66%,#6a21e0)}
 .t-warden .nm:not(.sm) .f:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#8ffcff,#fff 40%,#ff9bf5);clip-path:polygon(0 66%,14% 50%,27% 64%,41% 46%,55% 60%,71% 38%,82% 48%,100% 30%,100% 32%,82% 53%,71% 43%,55% 66%,41% 51%,27% 69%,14% 55%,0 69%);animation:hum 1.8s ease-in-out infinite alternate}
+/* the heading: cut from the Anchor's own crystal, held in the founders' gold */
+.t-anchor{font-family:"Cinzel Decorative","Cinzel",serif;font-weight:900;letter-spacing:.035em;font-kerning:none;font-variant-ligatures:none;--ink:#0c1440;--deep:#6b3d08;--rim:#ffd36b;--glow:#7f6bff;--fill:linear-gradient(#fff 0,#e4f6ff 30%,#8fd0ff 50%,#6f8cff 68%,#b77bff)}
+.lg{display:flex;align-items:center;gap:.12em;font-size:var(--fs);line-height:1;font-weight:400}
+.lg>svg{height:2.5em;width:1.7em;flex:none;overflow:visible;margin-right:.1em}
+.lg .tx{display:flex;flex-direction:column;align-items:flex-start}
+.l2{display:flex;align-items:center;gap:.34em;margin-top:-.02em;align-self:stretch}.l2 .nm{font-size:.7em;--fill:linear-gradient(#fffbe0,#ffe08a 45%,#f0a92c 70%,#b8690c);--rim:#3a1d6e;--ink:#1d0b05;--deep:#120530;--glow:#ffb52e}
+.l2:after{content:"";flex:1;height:.09em;min-width:.6em;background:linear-gradient(90deg,#ffd36b,#ffd36b00)}
 /* Wick: a small warm light */
 .t-wick{font-family:"Chewy",cursive;--s:.86;letter-spacing:.03em;--ink:#4a2206;--deep:#6d3606;--rim:#fff3b8;--glow:#ffb52e;--fill:linear-gradient(#fffde6,#ffe066 52%,#ff9a1f)}`;
-const LETTERS = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Berkshire+Swash&family=Chewy&family=Cinzel:wght@900&family=Grenze+Gotisch:wght@800&family=Uncial+Antiqua&display=swap';
+const LETTERS = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Berkshire+Swash&family=Chewy&family=Cinzel:wght@900&family=Cinzel+Decorative:wght@900&family=Grenze+Gotisch:wght@800&family=Uncial+Antiqua&display=swap';
 const ROLE = {matriarch: ['The Verdant', 'Matriarch', 'Titan of Nature'], ignis: ['', 'Ignis', 'The Forgemaster, Titan of Magma'], sovereign: ['The Pale', 'Sovereign', 'Titan of Ice'], thalassor: ['', 'Thalassor', 'The Tidecaller, Titan of Tempest'], warden: ['The Dissonant', 'Warden', 'Keeper of the Cosmic Anchor'], wick: ['', 'Wick', "The Warden's companion"]};
 /* the sign behind the name, 600 by 200, drawn with straight cuts like everything here */
 const SIGN = {};
@@ -642,6 +649,12 @@ function sign(id) {
   if (id == 'wick') { glow('#ffc34a', 300, 125, .95); for (let i = 0; i < 16; i++) spike(i / 16 * 2 * PI + .1, 196, 236 + (i % 2) * 34, 6, '#ffe9a0', '#ffb52e', .42) }
   return SIGN[id] = `<svg viewBox="0 0 600 200" aria-hidden="true">${o.join('')}</svg>`;
 }
+/* the Anchor as a sign: a cracked crystal in a ring of gold */
+const CREST = (() => { const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, ring = 'M6 52a44 12 0 0 ', S = 'fill="none" stroke-width="6"'; return `<svg viewBox="0 0 100 150" aria-hidden="true"><radialGradient id="g-crest"><stop offset="0" stop-color="#a48bff" stop-opacity=".95"/><stop offset="1" stop-color="#7f4dff" stop-opacity="0"/></radialGradient><ellipse class="hum" cx="50" cy="76" rx="78" ry="86" fill="url(#g-crest)"/><path d="${ring}1 88 0" ${S} stroke="#a8670f"/>`
+  + p('M50 0L82 46L50 150L18 46Z', '#0c1440', 'stroke="#0c1440" stroke-width="9" stroke-linejoin="round"') + p('M50 0L18 46L38 50Z', '#dff4ff') + p('M50 0L38 50L62 50Z', '#a9dcff') + p('M50 0L82 46L62 50Z', '#6fa2f0') + p('M18 46L38 50L50 150Z', '#8cc6ff') + p('M38 50L62 50L50 150Z', '#5f7ff0') + p('M62 50L82 46L50 150Z', '#5a36b8')
+  + p('M60 8L52 34L63 48L49 70L60 86L47 108L53 128L41 106L51 87L41 69L54 49L45 33Z', '#1b0a3d') + p('M58 14L49 34L59 49L45 70L56 86L45 107L50 118L43 106L53 87L43 69L56 49L47 33Z', '#ff9bff', 'class="hum"')
+  + `<path d="${ring}0 88 0" ${S} stroke="#ffd36b"/><path d="${ring}0 88 0" fill="none" stroke-width="1.6" stroke="#fff6cf" transform="translate(0 -1.5)"/>` + p('M88 84L96 94L90 108L83 95Z', '#a9dcff') + p('M95 66L100 72L97 81L91 74Z', '#c79bff') + p('M80 116L86 123L81 132L76 123Z', '#8cc6ff') + '</svg>' })();
+function logo() { const a = el('span', '', {className: 'lg t-anchor'}), l2 = el('span', '', {className: 'l2'}, word('anchor', 'Dungeon Bosses')); a.setAttribute('aria-hidden', 'true'); a.innerHTML = CREST; a.append(el('span', '', {className: 'tx'}, word('anchor', 'The Cosmic Anchor'), l2)); return [el('span', 'The Cosmic Anchor: Dungeon Bosses', {className: 'sr'}), a] }
 /* a word in three layers: a bright rim, the dark edge, and the letters */
 const word = (id, text, more = '') => el('span', '', {className: 'nm' + more}, ...['o', 'k', 'f'].map(c => id == 'thalassor' ? el('span', '', {className: c}, ...[...text].map((l, i) => el('i', l, {style: `--i:${i}`}))) : el('span', text, {className: c})));
 function named(b, pet) { const [a, m, r] = pet ? pet.name == 'Little ' + b.short ? ['Little', b.short, 'Rare drop'] : ['', pet.name, 'Rare drop'] : ROLE[b.id], t = el('span', '', {className: 'ti t-' + b.id}); t.setAttribute('aria-hidden', 'true'); t.innerHTML = sign(b.id); if (a) t.append(word(b.id, a, ' sm')); t.append(word(b.id, m), el('span', r, {className: 'ro'})); return [el('span', pet ? pet.name : b.name, {className: 'sr'}), t] }
@@ -702,7 +715,7 @@ const CSS = GEAR + NAMES + NEWS + `
 .in .v{cursor:pointer}
 .fl{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 31% 45%,#fff,color-mix(in srgb,var(--q) 70%,#fff0) 45%,#fff0 80%);animation:fl .9s ease-out forwards}@keyframes fl{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
 .a{position:absolute;left:26px;top:22px;pointer-events:none;transition:opacity .3s}
-h1{white-space:nowrap;font:400 clamp(28px,3.6cqw,42px)/1.02 var(--big);color:#fff;-webkit-text-stroke:7px #0b0720;paint-order:stroke fill;letter-spacing:.01em}
+h1{white-space:nowrap;font-weight:400;--fs:clamp(36px,4cqw,58px)}
 .b{position:absolute;left:3.4%;bottom:26px;z-index:1;width:min(45%,560px);text-align:center;--fs:clamp(60px,8.8cqw,118px);pointer-events:none}
 .b div{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}.b button{pointer-events:auto}.b h2{font-weight:400}
 .hn .b{bottom:70px}.hn .x{bottom:66px}
@@ -728,7 +741,7 @@ h1{white-space:nowrap;font:400 clamp(28px,3.6cqw,42px)/1.02 var(--big);color:#ff
 .in .b,.in .a{opacity:0;visibility:hidden}.w:not(.in) :is(.up,.x){display:none}
 .wait{position:absolute;left:25%;right:25%;top:48%;height:24px;border:4px solid #0b0720;border-radius:13px;background:#fff;overflow:hidden}.wait i{display:block;height:100%;background:#ffd23f;width:4%}
 @container(max-width:860px){
-.g{height:clamp(560px,160cqw,740px)}.fl{background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--q) 70%,#fff0) 45%,#fff0 80%)}h1{font-size:25px;-webkit-text-stroke-width:6px}.a{left:14px;top:12px}.b{bottom:14px;left:2%;width:96%}.b div{margin-top:8px}.hn .b{bottom:72px}.b{--fs:clamp(56px,16.4cqw,92px)}.x h2{--fs:clamp(42px,12cqw,70px)}.ar{width:52px;height:52px}.hn .x{bottom:68px}.x{width:100%;bottom:16px;padding:0 16px}.x.safe h2{display:none}.up{left:12px;top:12px}
+.g{height:clamp(560px,160cqw,740px)}.fl{background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--q) 70%,#fff0) 45%,#fff0 80%)}h1{--fs:clamp(20px,6.1cqw,34px)}.a{left:14px;top:12px}.b{bottom:14px;left:2%;width:96%}.b div{margin-top:8px}.hn .b{bottom:72px}.b{--fs:clamp(56px,16.4cqw,92px)}.x h2{--fs:clamp(42px,12cqw,70px)}.ar{width:52px;height:52px}.hn .x{bottom:68px}.x{width:100%;bottom:16px;padding:0 16px}.x.safe h2{display:none}.up{left:12px;top:12px}
 .p{position:relative;inset:auto;width:auto;border-width:4px 0 0;border-radius:0;transform:none;transition:none;visibility:visible}.w:not(.in) .p{display:none}.y{overflow:visible}.t button{padding:6px 8px}
 .w:not(.in):after{content:none}
 }`;
@@ -797,8 +810,8 @@ function fight(E, stage, on) {
 
 function mount(host, all, kit) {
   const root = host.shadowRoot || host.attachShadow({mode: 'open'}), bosses = ['warden', 'matriarch', 'ignis', 'wick', 'sovereign', 'thalassor'].map(i => all.find(b => b.id == i)).filter(Boolean), N = bosses.length, RING = 44;
-  root.innerHTML = `<style>${CSS}</style><div class="w" style="--sheet:url(${PIC.sheet})"><div class="g"><canvas class="v" tabindex="0" role="img"></canvas><div class="a"><h1>The Cosmic Anchor<br>Dungeon Bosses</h1></div><button type="button" class="up" data-up="1">Back to the sky</button><div class="b"></div><div class="x"><h2></h2><div class="bar"><span></span></div><p aria-live="polite"></p></div><div class="wait"><i></i></div></div><div class="p"><div class="t"></div><div class="y"></div></div></div>`;
-  if (!document.querySelector(`link[href="${LETTERS}"]`)) document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: LETTERS})); const $ = s => root.querySelector(s), box = $('.w'), stage = $('.g'), cv = $('.v'), sheet = $('.p'), wide = () => box.clientWidth > 860, skies = {}, cls = {}; for (const b of bosses) { const c = cls[b.id] = clouds(DAY[b.id][5]), h = skies[b.id] = heaven(b.id); c.style.opacity = h.style.opacity = 0; stage.prepend(h, c) }
+  root.innerHTML = `<style>${CSS}</style><div class="w" style="--sheet:url(${PIC.sheet})"><div class="g"><canvas class="v" tabindex="0" role="img"></canvas><div class="a"><h1></h1></div><button type="button" class="up" data-up="1">Back to the sky</button><div class="b"></div><div class="x"><h2></h2><div class="bar"><span></span></div><p aria-live="polite"></p></div><div class="wait"><i></i></div></div><div class="p"><div class="t"></div><div class="y"></div></div></div>`;
+  if (!document.querySelector(`link[href="${LETTERS}"]`)) document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: LETTERS})); const $ = s => root.querySelector(s), box = $('.w'); $('h1').append(...logo()); const stage = $('.g'), cv = $('.v'), sheet = $('.p'), wide = () => box.clientWidth > 860, skies = {}, cls = {}; for (const b of bosses) { const c = cls[b.id] = clouds(DAY[b.id][5]), h = skies[b.id] = heaven(b.id); c.style.opacity = h.style.opacity = 0; stage.prepend(h, c) }
   const fr = bosses.map(() => []), isles = {}, AT = 9, me = {k: [[0, 0, 0, 0, 0]], hurt: -99, hits: []}; let spin = 0, aim = 0, grab = 0, inside = false, tab = '', ready = 0, extra = [], soil = [], rooms, sh = 0, big = 0, moved = 0, last = 0, hint = 0;
   const ang = i => wrap(i / N * 2 * PI + spin), spot = i => [Math.sin(ang(i)) * RING, 0, Math.cos(ang(i)) * RING], ticks = () => performance.now() / 50, idx = () => bosses.indexOf(E.boss);
   const ui = {
