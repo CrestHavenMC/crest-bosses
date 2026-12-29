@@ -281,9 +281,9 @@ const HEAD = 'precision highp float;', PIX = 'float h(vec2 p){return fract(sin(d
 const SHADERS = {
   piece: [`attribute vec3 p,n;attribute vec2 u;uniform mat4 m,v;uniform mat3 w;varying vec2 U;varying float l,y;
 void main(){vec3 N=normalize(w*n);U=u;l=min(1.,.4+.6*(max(0.,dot(N,normalize(vec3(.2,1.,-.7))))+max(0.,dot(N,normalize(vec3(-.2,1.,.7))))));vec4 P=m*vec4(p,1.);y=P.y;gl_Position=v*P;}`,
-  `uniform sampler2D tex;uniform vec2 k;uniform float t,d,e;varying vec2 U;varying float l,y;${PIX}
-void main(){if(y<e)discard;if(k.x>1.5){vec3 c=vec3(.015,.025,.075);vec2 f=gl_FragCoord.xy/d;for(int i=0;i<4;i++){float s=float(i);vec2 q=(f+vec2(t*(3.-s*.5),t*(1.+s)))/(9.+s*5.)+s*17.;vec2 g=floor(q);float r=h(g);if(r>.72){vec2 o=abs(fract(q)-vec2(h(g+3.),h(g+7.))*.7-.15);if(max(o.x,o.y)<.09)c+=mix(vec3(.25,.75,.8),vec3(.85,.7,1.),h(g+5.))*(1.-s*.16);}}gl_FragColor=vec4(c,1.);return;}
-vec4 c=texture2D(tex,U);if(c.a<(k.x>.5?.02:.4))discard;gl_FragColor=vec4(c.rgb*(k.y>.5?max(l,.72)*1.08:l*.88+.06),k.x>.5?c.a:1.);if(k.y<-.5)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,0.,0.),.35);}`],
+  `uniform sampler2D tex;uniform vec2 k;uniform float t,d,e,x;varying vec2 U;varying float l,y;${PIX}
+void main(){if(y<e)discard;if(k.x>1.5){vec3 c=vec3(.015,.025,.075);vec2 f=gl_FragCoord.xy/d;for(int i=0;i<4;i++){float s=float(i);vec2 q=(f+vec2(t*(3.-s*.5),t*(1.+s)))/(9.+s*5.)+s*17.;vec2 g=floor(q);float r=h(g);if(r>.72){vec2 o=abs(fract(q)-vec2(h(g+3.),h(g+7.))*.7-.15);if(max(o.x,o.y)<.09)c+=mix(vec3(.25,.75,.8),vec3(.85,.7,1.),h(g+5.))*(1.-s*.16);}}gl_FragColor=vec4(c*(1.-x),1.);return;}
+vec4 c=texture2D(tex,U);if(c.a<(k.x>.5?.02:.4))discard;gl_FragColor=vec4(c.rgb*(k.y>.5?max(l,.72)*1.08:l*.88+.06),k.x>.5?c.a:1.);if(k.y<-.5)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,0.,0.),.35);gl_FragColor=vec4(gl_FragColor.rgb*(1.-x),mix(gl_FragColor.a,1.,x));}`],
   flat: [`attribute vec2 p;uniform mat4 v;uniform vec4 b;uniform float g;varying vec2 U;void main(){U=p;gl_Position=g>.5?v*vec4(p.x*b.x+b.w,b.y,p.y*b.x+b.z,1.):vec4(b.xy+p*b.zw,.999,1.);}`,
   `uniform vec4 c;uniform float z;varying vec2 U;void main(){vec2 q=(floor(U*z)+.5)/z;float r=length(q);if(r>1.)discard;gl_FragColor=vec4(c.rgb,c.a*(z<12.&&c.a<1.?1.-r*.6:1.));}`],
   dust: [`attribute vec3 s;uniform mat4 v;uniform float t,z;uniform vec4 a;uniform vec2 b;varying float f,e;void main(){float y=fract(s.y+t*a.x*(.6+s.x*.8)/b.y);f=min(1.,min(y,1.-y)*6.);e=s.z;float r=b.x*(.25+.75*sqrt(s.x)),o=s.z*6.283+t*a.z;gl_Position=v*vec4(cos(o)*r+sin(t*.9+s.y*40.)*a.y,y*b.y,sin(o)*r,1.);gl_PointSize=z*a.w*(.6+s.y*.8)/gl_Position.w;}`,
@@ -343,7 +343,7 @@ function engine(cv, kit, bosses, ui) {
       gl.depthMask(true); if (G || !ui.bare) discs([G ? {c: [...f.map(x => x * .12), 1], g: [1], b: [G[1], -9, G[0], 0], z: [30.5]} : {c: [...(b.ice ? rgb(b.ice).map(x => x * .5) : dark), 1], g: [1], b: [18, 0, 5, 0], z: [36.5]}]); gl.depthMask(false);
     } else if (o.disc || o.base) discs([{c: b.ice ? [...rgb(b.ice), 1] : [0, 0, 0, .34], g: [1], b: [o.shade, .02, 0, 0], z: [9.5]}, ...(o.more || [])]);
     const s = prog.piece; use(s, vb, 32, [['p', 3, 0], ['u', 2, 12], ['n', 3, 20]]); gl.bindTexture(gl.TEXTURE_2D, tx); set(s, {v, t, d: [o.dot], e: [(b.ice || o.cut) && (!sc || b.home) ? 0 : -99]});
-    const put = p => { set(s, {m: p.m, w: p.w, k: [p.g.kind, +p.lit]}); gl.drawArrays(gl.TRIANGLES, p.g.first, p.g.count) };
+    const put = p => { set(s, {m: p.m, w: p.w, k: [p.g.kind, +p.lit], x: [p.dim || 0]}); gl.drawArrays(gl.TRIANGLES, p.g.first, p.g.count) };
     gl.depthMask(true); ps.filter(p => p.g.kind != 1 && !p.g.skin).forEach(put); if (men.length) { gl.bindTexture(gl.TEXTURE_2D, sx); ps.filter(p => p.g.skin).forEach(put); gl.bindTexture(gl.TEXTURE_2D, tx) } gl.depthMask(false);
     if (sc && sc.floor.length) {
       if (sc.fresh) {
@@ -353,7 +353,7 @@ function engine(cv, kit, bosses, ui) {
         a.forEach(([c, i], j) => { o.set(F.subarray(i * 8, i * 8 + 8), j * 8); o[j * 8] += c % 31 - 15; o[j * 8 + 1] = .03; o[j * 8 + 2] += (c / 31 | 0) - 15 });
         gl.bindBuffer(gl.ARRAY_BUFFER, ground); gl.bufferData(gl.ARRAY_BUFFER, o, gl.DYNAMIC_DRAW); sc.squares = a.length;
       }
-      const l = [['p', 3, 0], ['u', 2, 12], ['n', 3, 20]]; use(s, ground, 32, l); set(s, {m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], w: [1, 0, 0, 0, 1, 0, 0, 0, 1], k: [0, 1]}); gl.drawArrays(gl.TRIANGLES, 0, sc.squares); use(s, vb, 32, l);
+      const l = [['p', 3, 0], ['u', 2, 12], ['n', 3, 20]]; use(s, ground, 32, l); set(s, {m: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], w: [1, 0, 0, 0, 1, 0, 0, 0, 1], k: [0, 1], x: [0]}); gl.drawArrays(gl.TRIANGLES, 0, sc.squares); use(s, vb, 32, l);
     }
     if (men.length) { discs(men.filter(m => m.at && m.at[1] - m.floor < 2).map(m => ({c: [0, 0, 0, .5 - (m.at[1] - m.floor) * .22], g: [1], b: [.5, m.floor + .06, m.at[2], m.at[0]], z: [7.5]}))); use(s, vb, 32, [['p', 3, 0], ['u', 2, 12], ['n', 3, 20]]) }
     if (sc && sc.glass) { discs([{c: [.55, .8, .95, .3], g: [1], b: [sc.glass[1], .02, sc.glass[0], 0], z: [30.5]}]); use(s, vb, 32, [['p', 3, 0], ['u', 2, 12], ['n', 3, 20]]) }
@@ -419,7 +419,7 @@ void main(){vec3 k=floor(q*d.x+.01);float s=d.y*gl_FragCoord.w,n=fract(sin(dot(m
     }
     if (m.phase && t > m.phase && phase < 2) { phase = 2; if (b.ice) yaw = 0; /* he comes up facing you */ ui.change() }
     const S = scene && scene.wide ? scene : null, P = near && b.home, at = P ? {q: Y(-yaw), at: [0, 0, 0]} : scene && {q: Y(scene.at.y), at: lerp(scene.at.a, scene.at.b, ease(scene.at, scene.clock))} || (ui.turn && !b.home ? {q: Y(-yaw), at: [0, 0, 0]} : null), eyes = !scene && ui.turn && !b.home ? 0 : yaw;
-    const p = scene && scene.hidden ? {out: []} : pose(b, move, t, phase, blend, look, at); ui.hurt && ui.hurt() && p.out.forEach(o => o.lit = -1); if (scene) scene.draw(p.out, scene.clock, K.blocks, K.folk); if (b.home && !P) person(p.out, owner, 0, still ? 0 : now() / 50, K.folk, [0, b.high * .6, 0]);
+    const p = scene && scene.hidden ? {out: []} : pose(b, move, t, phase, blend, look, at); ui.hurt && ui.hurt() && p.out.forEach(o => o.lit = -1); if (ui.dim && !b.home) { const k = ui.dim(); if (k > 0) p.out.forEach(o => o.dim = k) } if (scene) scene.draw(p.out, scene.clock, K.blocks, K.folk); if (b.home && !P) person(p.out, owner, 0, still ? 0 : now() / 50, K.folk, [0, b.high * .6, 0]);
     if (P) return close(b, p.out, W, H, dpr, fr);
     /* walls that stand between you and the arena are left out */
     if (S) { const a = Math.sin(yaw), c = Math.cos(yaw); p.out = p.out.filter(o => o.at[0] * a + (o.at[2] - 4.6) * c < 5 || o.at[1] < 1.5 || Math.hypot(o.m[0], o.m[4], o.m[8]) + Math.hypot(o.m[1], o.m[5], o.m[9]) + Math.hypot(o.m[2], o.m[6], o.m[10]) < 13) }
@@ -599,65 +599,6 @@ function pages(E, tab) {
 function press(E, d, G) { if (d.m) { G.quiet(); if (E.key == d.m && E.scene && !E.pet) E.stop(); else E.start(d.m) } if (d.f) E.form(+d.f); if (d.o) E.wear(+d.o); if (d.d) { if (G.HP[E.boss.id] === 0) G.HP[E.boss.id] = 1; G.quiet(); E.meet(d.d == 1) } }
 /* keeps the focus on the same button when a list is written anew */
 function keep(root, inside, write) { const f = root.activeElement, was = f && inside.contains(f) && JSON.stringify(f.dataset); write(); if (was) { const g = [...inside.querySelectorAll('button')].find(e => JSON.stringify(e.dataset) == was); if (g) g.focus({preventScroll: true}) } }
-/* ---------- every name in the lettering that suits its boss, with a sign of his own behind it ---------- */
-const NAMES = `
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ti{position:relative;display:inline-flex;flex-direction:column;align-items:center;font-weight:400;isolation:isolate;line-height:1;--s:1;font-size:calc(var(--fs)*var(--s))}
-.ti svg{position:absolute;z-index:-1;left:50%;top:50%;width:max(136%,5.2em);aspect-ratio:3;transform:translate(-50%,-54%);overflow:visible;pointer-events:none}
-.ti .hum{animation:hum 3.6s ease-in-out infinite alternate}@keyframes hum{from{opacity:.55}to{opacity:1}}
-.nm{position:relative;display:block;white-space:nowrap;padding:.06em .12em .1em;filter:drop-shadow(0 .022em 0 var(--deep)) drop-shadow(0 .022em 0 var(--deep)) drop-shadow(0 .022em 0 var(--deep)) drop-shadow(0 0 .13em var(--glow))}
-.nm>*{display:block;font-style:normal}.nm .o,.nm .k{position:absolute;inset:0;padding:inherit;stroke-linejoin:round;paint-order:stroke;color:var(--rim);-webkit-text-stroke:.23em var(--rim)}.nm .k{color:var(--ink);-webkit-text-stroke:.14em var(--ink)}
-.nm .f,.nm .f i{background:linear-gradient(105deg,#fff0 44%,#fffd 50%,#fff0 56%) 130% 0/300% 100% no-repeat,var(--fill);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 6s ease-in-out infinite}.nm .f{position:relative}
-@keyframes shine{0%,55%{background-position:130% 0,0 0}85%,100%{background-position:-40% 0,0 0}}
-.nm.sm{font-size:max(.36em,16px);margin-bottom:-.12em;filter:drop-shadow(0 .05em 0 var(--deep))}.nm.sm .o{-webkit-text-stroke-width:.34em}.nm.sm .k{-webkit-text-stroke-width:.2em}
-.ro{margin-top:.1em;padding:3px 16px 5px;font:400 clamp(15px,.19em,21px)/1.15 var(--big);letter-spacing:.02em;color:var(--ink);background:var(--rim);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);padding:4px 24px 6px;white-space:nowrap}
-/* the Matriarch: one half in bloom, one half taken by the dark */
-.t-matriarch{font-family:"Berkshire Swash",serif;--ink:#1c0b33;--deep:#0f3d23;--rim:#f7c9ec;--glow:#ff5fc4;--fill:linear-gradient(96deg,#e6ffc4 0,#ffb3df 24%,#ff4fb3 48%,#a93cff 53%,#8a2cff 78%,#c79bff)}
-/* Ignis: struck out of iron that is still hot */
-.t-ignis{font-family:"Alfa Slab One",serif;--s:.96;--ink:#260a04;--deep:#5a1204;--rim:#ffb347;--glow:#ff5a00;--fill:linear-gradient(#fff6c8 0,#ffd84d 26%,#ff8a14 52%,#e2360a 74%,#7d1204)}
-/* the Pale Sovereign: carved for a king, snow on top and ice below */
-.t-sovereign{font-family:"Cinzel",serif;font-weight:900;--s:.72;letter-spacing:.03em;--ink:#0c2a5a;--deep:#0a1c44;--rim:#e9f8ff;--glow:#59bfff;--fill:linear-gradient(#fff 0,#fff 36%,#a9defc 42%,#4aa5f0 72%,#d8f3ff)}
-/* Thalassor: old sea letters that ride the swell */
-.t-thalassor{font-family:"Uncial Antiqua",serif;--s:.78;--ink:#032b2e;--deep:#01181c;--rim:#ffd978;--glow:#1fe0c0;--fill:linear-gradient(#fff 0,#e5fff6 26%,#63f5da 50%,#12b7a4 76%,#0c7f86)}
-.t-thalassor i{display:inline-block;white-space:pre;animation:swell 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.22s)}.t-thalassor .f{background:none;animation:none}.nm .f i{animation:swell 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.22s)}@keyframes swell{50%{transform:translateY(-.08em) rotate(2deg)}}
-/* the Warden: broken once, straight through, and held together. The crack still leaks */
-.t-warden{font-family:"Grenze Gotisch",serif;font-weight:800;--s:1.2;letter-spacing:.015em;--ink:#0a0418;--deep:#1d0a45;--rim:#d9b3ff;--glow:#a64dff;--fill:linear-gradient(#fff 0,#efe0ff 34%,#b47aff 66%,#6a21e0)}
-.t-warden .nm:not(.sm) .f:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#8ffcff,#fff 40%,#ff9bf5);clip-path:polygon(0 66%,14% 50%,27% 64%,41% 46%,55% 60%,71% 38%,82% 48%,100% 30%,100% 32%,82% 53%,71% 43%,55% 66%,41% 51%,27% 69%,14% 55%,0 69%);animation:hum 1.8s ease-in-out infinite alternate}
-/* the heading: cut from the Anchor's own crystal, held in the founders' gold */
-.t-anchor{font-family:"Cinzel Decorative","Cinzel",serif;font-weight:900;letter-spacing:.035em;font-kerning:none;font-variant-ligatures:none;--ink:#0c1440;--deep:#6b3d08;--rim:#ffd36b;--glow:#7f6bff;--fill:linear-gradient(#fff 0,#e4f6ff 30%,#8fd0ff 50%,#6f8cff 68%,#b77bff)}
-.lg{display:flex;align-items:center;gap:.12em;font-size:var(--fs);line-height:1;font-weight:400}
-.lg>svg{height:2.5em;width:1.7em;flex:none;overflow:visible;margin-right:.1em}
-.lg .tx{display:flex;flex-direction:column;align-items:flex-start}
-.l2{display:flex;align-items:center;gap:.34em;margin-top:-.02em;align-self:stretch}.l2 .nm{font-size:.7em;--fill:linear-gradient(#fffbe0,#ffe08a 45%,#f0a92c 70%,#b8690c);--rim:#3a1d6e;--ink:#1d0b05;--deep:#120530;--glow:#ffb52e}
-.l2:after{content:"";flex:1;height:.09em;min-width:.6em;background:linear-gradient(90deg,#ffd36b,#ffd36b00)}
-/* Wick: a small warm light */
-.t-wick{font-family:"Chewy",cursive;--s:.86;letter-spacing:.03em;--ink:#4a2206;--deep:#6d3606;--rim:#fff3b8;--glow:#ffb52e;--fill:linear-gradient(#fffde6,#ffe066 52%,#ff9a1f)}`;
-const LETTERS = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Berkshire+Swash&family=Chewy&family=Cinzel:wght@900&family=Cinzel+Decorative:wght@900&family=Grenze+Gotisch:wght@800&family=Uncial+Antiqua&display=swap';
-const ROLE = {matriarch: ['The Verdant', 'Matriarch', 'Titan of Nature'], ignis: ['', 'Ignis', 'The Forgemaster, Titan of Magma'], sovereign: ['The Pale', 'Sovereign', 'Titan of Ice'], thalassor: ['', 'Thalassor', 'The Tidecaller, Titan of Tempest'], warden: ['The Dissonant', 'Warden', 'Keeper of the Cosmic Anchor'], wick: ['', 'Wick', "The Warden's companion"]};
-/* the sign behind the name, 600 by 200, drawn with straight cuts like everything here */
-const SIGN = {};
-function sign(id) {
-  if (SIGN[id]) return SIGN[id]; const R = rnd1(id.length * 977 + 5), o = [], P = (pts, c, x = '') => o.push(`<path d="M${pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}Z" fill="${c}" ${x}/>`), at = (a, rx, ry = rx, y = 100) => [300 + Math.sin(a) * rx, y - Math.cos(a) * ry];
-  const glow = (c, rx = 300, ry = 105, k = .75) => o.push(`<radialGradient id="g-${id}"><stop offset="0" stop-color="${c}" stop-opacity="${k}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><ellipse class="hum" cx="300" cy="100" rx="${rx}" ry="${ry}" fill="url(#g-${id})"/>`);
-  /* a long splinter that points away from the middle */
-  const spike = (a, r0, r1, w, c, d, k = .42) => { const p = at(a, r0, r0 * k), q = at(a, r1, r1 * k), n = Math.hypot(q[0] - p[0], q[1] - p[1]), x = -(q[1] - p[1]) / n * w, y = (q[0] - p[0]) / n * w, m = [p[0] + (q[0] - p[0]) * .3, p[1] + (q[1] - p[1]) * .3]; P([p, [m[0] + x, m[1] + y], q], c); P([p, [m[0] - x, m[1] - y], q], d) };
-  if (id == 'matriarch') { glow('#ff7fd0', 310, 110, .5); for (let i = 0; i < 34; i++) { const s = i / 33, a = -2.25 + s * 4.5, dark = s > .5, p = at(a, 268, 92), l = 20 + R() * 20, t = a + (R() - .5) * 1.5, q = [p[0] + Math.sin(t) * l, p[1] - Math.cos(t) * l], n = [Math.cos(t) * l * .3, Math.sin(t) * l * .3], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; P([p, [m[0] + n[0], m[1] + n[1]], q, [m[0] - n[0], m[1] - n[1]]], dark ? R() < .5 ? '#6a2bd0' : '#2f1266' : R() < .55 ? '#4fae4a' : '#2f7d3b'); if (!dark && i % 4 == 1) for (let k = 0; k < 5; k++) { const b = k * 1.257, u = [p[0] + Math.sin(b) * 9, p[1] - Math.cos(b) * 9]; o.push(`<circle cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="6.5" fill="${k % 2 ? '#ff9fd8' : '#ffd0ec'}"/>`) } if (!dark && i % 4 == 1) o.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#ffe066"/>`); if (dark && i % 3 == 0) spike(a, 262, 322, 6, '#c08bff', '#7a35e8', .36) } }
-  if (id == 'ignis') { glow('#ff6a10', 330, 125, .85); for (let i = 0; i < 26; i++) { const a = -1.75 + i / 25 * 3.5; spike(a, 150, 255 + R() * 75, 9 + R() * 6, i % 3 ? '#ffb02e' : '#fff0a8', i % 3 ? '#e2430b' : '#ff8a14', .4) } for (let i = 0; i < 46; i++) { const p = at((R() - .5) * 4, 200 + R() * 140, 70 + R() * 70), s = 3 + R() * 6; o.push(`<rect x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" fill="${R() < .5 ? '#ffd84d' : '#ff7a1a'}"/>`) } }
-  if (id == 'sovereign') { glow('#6cc8ff', 320, 115, .7); for (const [n, r, w, c, d] of [[15, 300, 17, '#7cc0f2', '#3d7fc9'], [11, 262, 19, '#dff4ff', '#8fd0f7']]) for (let i = 0; i < n; i++) { const s = i / (n - 1) * 2 - 1; spike(s * 1.62, 120, r * (.82 + .3 * (1 - Math.abs(s))) + (i % 2 ? 0 : 26), w, c, d, .43) } P([[300, -42], [312, -22], [300, 2], [288, -22]], '#fff'); P([[300, -42], [312, -22], [300, 2]], '#a9defc') }
-  if (id == 'thalassor') { glow('#17d3b8', 320, 115, .6); for (let k = 0; k < 4; k++) o.push(`<ellipse cx="300" cy="96" rx="${200 + k * 42}" ry="${66 + k * 17}" fill="none" stroke="${k % 2 ? '#ffd978' : '#7df5df'}" stroke-width="${7 - k * 1.3}" stroke-opacity="${.95 - k * .2}" class="hum" style="animation-delay:${-k * .9}s"/>`); for (const f of [-1, 1]) for (let j = 0; j < 3; j++) { const x = 300 + f * (205 + j * 38), y = 128 - j * 20, s = 1.25 - j * .16; P([[x - f * 46 * s, y + 34 * s], [x - f * 20 * s, y - 4 * s], [x + f * 12 * s, y - 26 * s], [x + f * 38 * s, y - 20 * s], [x + f * 44 * s, y - 4 * s], [x + f * 26 * s, y - 10 * s], [x + f * 14 * s, y + 4 * s], [x + f * 26 * s, y + 34 * s]], ['#0e7f86', '#17a99a', '#5fe3cf'][j]) } }
-  if (id == 'warden') { glow('#8a35ff', 330, 125, .8); for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * PI + .08; if (Math.abs(wrap(a - .62)) < .3) continue; const p = at(a, 262, 100), q = at(a + .135, 262, 100), n = 12; P([p, q, at(a + .135, 262 + n, 100 + n), at(a, 262 + n, 100 + n)], i % 2 ? '#f0e2ff' : '#c79bff') } for (let i = 0; i < 9; i++) { const p = at(.36 + i * .065, 276 + R() * 40, 104 + R() * 36), s = 6 + R() * 9; P([[p[0], p[1] - s], [p[0] + s * .6, p[1]], [p[0], p[1] + s], [p[0] - s * .6, p[1]]], i % 2 ? '#8ffcff' : '#e8d2ff') } for (const f of [-1, 1]) for (let i = 0; i < 6; i++) spike(f * (.95 + i * .19), 190, 352 - i * 14, 13, '#2a1160', '#12062e', .4) }
-  if (id == 'wick') { glow('#ffc34a', 300, 125, .95); for (let i = 0; i < 16; i++) spike(i / 16 * 2 * PI + .1, 196, 236 + (i % 2) * 34, 6, '#ffe9a0', '#ffb52e', .42) }
-  return SIGN[id] = `<svg viewBox="0 0 600 200" aria-hidden="true">${o.join('')}</svg>`;
-}
-/* the Anchor as a sign: a cracked crystal in a ring of gold */
-const CREST = (() => { const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`, ring = 'M6 52a44 12 0 0 ', S = 'fill="none" stroke-width="6"'; return `<svg viewBox="0 0 100 150" aria-hidden="true"><radialGradient id="g-crest"><stop offset="0" stop-color="#a48bff" stop-opacity=".95"/><stop offset="1" stop-color="#7f4dff" stop-opacity="0"/></radialGradient><ellipse class="hum" cx="50" cy="76" rx="78" ry="86" fill="url(#g-crest)"/><path d="${ring}1 88 0" ${S} stroke="#a8670f"/>`
-  + p('M50 0L82 46L50 150L18 46Z', '#0c1440', 'stroke="#0c1440" stroke-width="9" stroke-linejoin="round"') + p('M50 0L18 46L38 50Z', '#dff4ff') + p('M50 0L38 50L62 50Z', '#a9dcff') + p('M50 0L82 46L62 50Z', '#6fa2f0') + p('M18 46L38 50L50 150Z', '#8cc6ff') + p('M38 50L62 50L50 150Z', '#5f7ff0') + p('M62 50L82 46L50 150Z', '#5a36b8')
-  + p('M60 8L52 34L63 48L49 70L60 86L47 108L53 128L41 106L51 87L41 69L54 49L45 33Z', '#1b0a3d') + p('M58 14L49 34L59 49L45 70L56 86L45 107L50 118L43 106L53 87L43 69L56 49L47 33Z', '#ff9bff', 'class="hum"')
-  + `<path d="${ring}0 88 0" ${S} stroke="#ffd36b"/><path d="${ring}0 88 0" fill="none" stroke-width="1.6" stroke="#fff6cf" transform="translate(0 -1.5)"/>` + p('M88 84L96 94L90 108L83 95Z', '#a9dcff') + p('M95 66L100 72L97 81L91 74Z', '#c79bff') + p('M80 116L86 123L81 132L76 123Z', '#8cc6ff') + '</svg>' })();
-function logo() { const a = el('span', '', {className: 'lg t-anchor'}), l2 = el('span', '', {className: 'l2'}, word('anchor', 'Dungeon Bosses')); a.setAttribute('aria-hidden', 'true'); a.innerHTML = CREST; a.append(el('span', '', {className: 'tx'}, word('anchor', 'The Cosmic Anchor'), l2)); return [el('span', 'The Cosmic Anchor: Dungeon Bosses', {className: 'sr'}), a] }
-/* a word in three layers: a bright rim, the dark edge, and the letters */
-const word = (id, text, more = '') => el('span', '', {className: 'nm' + more}, ...['o', 'k', 'f'].map(c => id == 'thalassor' ? el('span', '', {className: c}, ...[...text].map((l, i) => el('i', l, {style: `--i:${i}`}))) : el('span', text, {className: c})));
-function named(b, pet) { const [a, m, r] = pet ? pet.name == 'Little ' + b.short ? ['Little', b.short, 'Rare drop'] : ['', pet.name, 'Rare drop'] : ROLE[b.id], t = el('span', '', {className: 'ti t-' + b.id}); t.setAttribute('aria-hidden', 'true'); t.innerHTML = sign(b.id); if (a) t.append(word(b.id, a, ' sm')); t.append(word(b.id, m), el('span', r, {className: 'ro'})); return [el('span', pet ? pet.name : b.name, {className: 'sr'}), t] }
 /* ---------- what happened on the server: a small box that shows it, then slides into the list below ---------- */
 const NEWS = `
 .nw{position:relative;z-index:2;background:#1b1442;border-top:4px solid #0b0720;color:#f1ebff}
@@ -686,7 +627,7 @@ function news(E, root, stage, after, bosses, src, busy) {
   /* shows for a few seconds, then glides to the first place of the list, or to the bar while the list is shut */
   function next() {
     if (on || !wait.length) return; if (busy()) { setTimeout(next, 1500); return } on = 1; const e = wait.shift(), o = el('div', '', {className: 'pop' + (e.k == 'pet' ? ' pet' : '')}, line(e, 'div')), done = () => { o.remove(); on = 0; setTimeout(next, 900) }; after.style.setProperty('--sh', stage.offsetHeight + 'px'); after.append(o); live.textContent = o.querySelector('p').textContent;
-    if (E.calm) { setTimeout(() => { add(e); done() }, 4600); return }
+    if (E.calm || E.hush) { setTimeout(() => { add(e); done() }, 4600); return }
     /* it rises out of the bar, waits below the button, and goes to its place in the list, or back into the bar while the list is shut */
     const X = 'translateX(-50%) '; o.animate([{transform: X + 'translateY(64px)'}, {transform: X + 'translateY(-4px)', offset: .8}, {transform: X}], {duration: 480, easing: 'ease-out'});
     setTimeout(() => {
@@ -705,78 +646,39 @@ function news(E, root, stage, after, bosses, src, busy) {
   } else { box.hidden = true; ask() }
   return {take};
 }
-const FONT = 'https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@500;800&display=swap';
-const CSS = GEAR + NAMES + NEWS + `
-.w{all:initial;container-type:inline-size;display:block;position:relative;font:500 17px/1.5 "Nunito Sans",system-ui,sans-serif;color:#f1ebff;background:#0b0720;--soft:#2f2465;--over:#43348a;--hot:var(--p);--onhot:#fff;--big:"Lilita One",Impact,sans-serif;--ring:#ffd23f}
-.g{position:relative;height:var(--h,700px);overflow:hidden;background:#0b0720}
-.sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72.5% 0;image-rendering:pixelated;pointer-events:none;transition:opacity .8s}
-.cl{transition:opacity .8s;position:absolute;left:0;bottom:0;image-rendering:pixelated;pointer-events:none}
-.v{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline-offset:-6px}.v:active{cursor:grabbing}
-.in .v{cursor:pointer}
-.fl{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 31% 45%,#fff,color-mix(in srgb,var(--q) 70%,#fff0) 45%,#fff0 80%);animation:fl .9s ease-out forwards}@keyframes fl{0%{opacity:0}28%{opacity:1}100%{opacity:0}}
-.a{position:absolute;left:26px;top:22px;pointer-events:none;transition:opacity .3s}
-h1{white-space:nowrap;font-weight:400;--fs:clamp(36px,4cqw,58px)}
-.b{position:absolute;left:3.4%;bottom:26px;z-index:1;width:min(45%,560px);text-align:center;--fs:clamp(60px,8.8cqw,118px);pointer-events:none}
-.b div{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}.b button{pointer-events:auto}.b h2{font-weight:400}
-.hn .b{bottom:70px}.hn .x{bottom:66px}
-.go{min-height:56px;padding:6px 34px 9px;border-radius:16px;font:400 27px/1 var(--big);color:#0b0720;background:#ffd23f;border:4px solid #0b0720;box-shadow:0 5px 0 #0b0720}
-.go:hover{background:#ffe27a}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #0b0720}
-.ar{width:62px;height:62px;flex:none;border-radius:50%;background:#3a2c80;border:4px solid #0b0720;box-shadow:0 5px 0 #0b0720;display:grid;place-items:center}
-.ar:hover{background:#5442b0}.ar i{width:0;height:0;border:11px solid #0000;border-right:17px solid #fff;border-left:0;margin-left:-5px}.ar.z{transform:scaleX(-1)}
-.up{position:absolute;left:18px;top:18px;z-index:1;min-height:50px;padding:5px 20px 7px;border-radius:14px;font:400 21px/1 var(--big);background:#3a2c80;border:4px solid #0b0720;box-shadow:0 4px 0 #0b0720;color:#fff}
-.up:hover{background:#5442b0}
-.x{position:absolute;left:0;width:61%;bottom:26px;padding:0 26px;z-index:1;text-align:center;pointer-events:none}
-.x h2{font-weight:400;--fs:clamp(48px,5.6cqw,76px);margin-bottom:5px}.x .ro{display:none}.x.safe h2{--fs:46px}.x.safe :is(svg,.ro){display:none}
-.x .bar{height:24px;border:4px solid #0b0720;border-radius:13px;overflow:hidden}.x .bar:after{background:repeating-linear-gradient(90deg,#0000 0 calc(100%/var(--n) - 3px),#0b0720 calc(100%/var(--n) - 3px) calc(100%/var(--n)))}
-.x.safe .bar span{background:repeating-linear-gradient(115deg,#fff 0 9px,#b9cad6 9px 18px)}
-.x p{font-weight:800;margin:9px auto 0;width:max-content;max-width:100%;padding:3px 14px 4px;background:#0b0720e0;border-radius:12px;line-height:1.3}.x p b{display:block;font:400 21px/1.15 var(--big)}.x.safe p{padding:6px 16px 8px;max-width:min(100%,35em);font-weight:500;color:#0b0720;background:#ffe27a}
-.p{position:absolute;right:16px;top:16px;bottom:16px;width:calc(39% - 16px);background:#1b1442;border:4px solid #0b0720;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;transform:translateX(110%);visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.1),visibility .4s}
-.in .p{transform:none;visibility:visible}
-.p .t{padding:10px 14px 0;border-bottom:3px solid #352a6e}
-.t button[aria-pressed=true]{color:color-mix(in srgb,var(--p) 55%,#fff)}
-.y{flex:1;overflow:auto;padding:16px 20px 22px}
-.r button,.k>button{border-radius:12px}
-.y h3{font:400 23px/1 var(--big)}
-.k>button{font-size:18px}.k>button[aria-pressed=true],.r button[aria-pressed=true]{background:#fff;color:#0b0720}
-.in .b,.in .a{opacity:0;visibility:hidden}.w:not(.in) :is(.up,.x){display:none}
-.wait{position:absolute;left:25%;right:25%;top:48%;height:24px;border:4px solid #0b0720;border-radius:13px;background:#fff;overflow:hidden}.wait i{display:block;height:100%;background:#ffd23f;width:4%}
-@container(max-width:860px){
-.g{height:clamp(560px,160cqw,740px)}.fl{background:radial-gradient(circle at 50% 45%,#fff,color-mix(in srgb,var(--q) 70%,#fff0) 45%,#fff0 80%)}h1{--fs:clamp(20px,6.1cqw,34px)}.a{left:14px;top:12px}.b{bottom:14px;left:2%;width:96%}.b div{margin-top:8px}.hn .b{bottom:72px}.b{--fs:clamp(56px,16.4cqw,92px)}.x h2{--fs:clamp(42px,12cqw,70px)}.ar{width:52px;height:52px}.hn .x{bottom:68px}.x{width:100%;bottom:16px;padding:0 16px}.x.safe h2{display:none}.up{left:12px;top:12px}
-.p{position:relative;inset:auto;width:auto;border-width:4px 0 0;border-radius:0;transform:none;transition:none;visibility:visible}.w:not(.in) .p{display:none}.y{overflow:visible}.t button{padding:6px 8px}
-.w:not(.in):after{content:none}
-}`;
+const FONT = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap';
+/* the evening sky over every island, from top to bottom, and the light behind the boss */
+const DUSK = {warden: ['#1f1740', '#5b479c', '#9d86ea'], matriarch: ['#3b2149', '#a45687', '#f0a3cf'], ignis: ['#35161c', '#ad4a28', '#f58a4e'], wick: ['#2f2647', '#9a6331', '#f2c069'], sovereign: ['#16294d', '#3d78a6', '#a8d8f5'], thalassor: ['#0c2c36', '#2b7670', '#6fd0c0']};
+const JOB = {warden: 'Keeper of the Cosmic Anchor', matriarch: 'Titan of Nature', ignis: 'Titan of Magma', wick: "The Warden's companion", sovereign: 'Titan of Ice', thalassor: 'Titan of Tempest'};
 const NEWSFEED = 'https://raw.githubusercontent.com/CrestHavenMC/crest-news/HEAD/news.json';
-/* the sky over every island: four colours from top to bottom, the glow in it, and the mist below */
-const DAY = {
-  matriarch: ['#0b1030', '#16424c', '#7a3c86', '#f08fc4', '#4ff0a0', ['#4a2a66', '#6f3d80', '#8d5296']],
-  ignis: ['#12060f', '#3d0d1c', '#9c2a16', '#ff9a3c', '#ff5a1e', ['#451016', '#6e1d17', '#8f2f18']],
-  sovereign: ['#050822', '#0e2560', '#2f66ae', '#a9dcff', '#55ffd0', ['#234a8a', '#3a6cb0', '#6c9fd6']],
-  thalassor: ['#020d14', '#07303c', '#10616a', '#62c4b4', '#7dfff0', ['#083a44', '#0d525a', '#177078']],
-  warden: ['#04020d', '#180a40', '#4a2090', '#c47dff', '#8a5bff', ['#1d0f4c', '#331a78', '#4c2a9c']],
-  wick: ['#0a0822', '#251a55', '#6d3f7d', '#ffb45e', '#ffd27a', ['#33235f', '#55386f', '#7d4f74']]
-};
-function clouds(m) {
-  const B = board(640, 150), R = rnd1(4321); for (const [n, y, s, i, k] of [[16, 56, 11, 0, '99'], [26, 96, 15, 1, 'cc'], [34, 134, 20, 2, 'ff']]) for (let q = 0; q < n; q++) { const X = q / n * 640 + R() * 20, Y = y + R() * 12, W = s * (1.4 + R() * 1.6), a = m[i] + k; for (let k = 0; k < 4; k++) B.px(X - W + k * 5, Y - k * s * .28, W * 2 - k * 10, s * .3 + 1, a); B.px(X - W - 6, Y + s * .28, W * 2 + 12, 90, a) } B.c.className = 'cl'; return B.c;
-}
-/* stars, and what each of them did to the sky: her northern garden light, his embers, polar light, the deep sea, the eclipse, lanterns */
-function heaven(id) {
-  const W = 360, H = 220, c = el('canvas', '', {width: W, height: H}), x = c.getContext('2d'), I = x.createImageData(W, H), D = I.data, R = rnd1(id.length * 331 + 7), day = DAY[id], C = day.slice(0, 5).map(h => rgb(h).map(v => v * 255)), g = Array.from({length: 64}, () => Array.from({length: 64}, R)), low = [0, .4, .72, 1];
-  const n1 = (u, v) => { const a = Math.floor(u), b = Math.floor(v), s = u - a, t = v - b, f = s * s * (3 - 2 * s), h = t * t * (3 - 2 * t), G = (i, j) => g[i & 63][j & 63]; return (G(a, b) * (1 - f) + G(a + 1, b) * f) * (1 - h) + (G(a, b + 1) * (1 - f) + G(a + 1, b + 1) * f) * h }, fog = (u, v) => n1(u, v) * .55 + n1(u * 2.1, v * 2.1) * .3 + n1(u * 4.3, v * 4.3) * .15, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
-    const v = y / H, q = Math.min(1, v / .84); let k = 0; while (k < 2 && q > low[k + 1]) k++; const u = (q - low[k]) / (low[k + 1] - low[k]), d = (B4[(y & 3) * 4 + (X & 3)] / 16 - .47) * 13, px = [0, 1, 2].map(i => C[k][i] + (C[k + 1][i] - C[k][i]) * u); let m = 0;
-    if (id == 'sovereign' || id == 'matriarch') { const e = .2 + .07 * Math.sin(X * .021 + 1) + .05 * Math.sin(X * .057), t = v - e; if (t > -.02) m = Math.exp(-t * (id == 'matriarch' ? 6.5 : 5.2)) * Math.min(1, (t + .02) * 40) * (.25 + .75 * n1(X * .13, 3)) * (.4 + .6 * n1(X * .02, 9)) * .85 }
-    else if (id == 'thalassor') { const a = (X - W * .62 - 0) / (v * .9 + .25) * .02; m = Math.max(0, n1(a + 20, 2) - .42) * 1.5 * (1 - v * .9) }
-    else { const t = v - .3 - .16 * Math.sin(X * .011 + (id == 'warden' ? 2.4 : .6)); m = Math.max(0, fog(X * .02, y * .034) - .36) * 2 * Math.exp(-t * t * 16) * (id == 'wick' ? .55 : .95) }
-    /* the eclipse is over: a pale sun behind him, broken like the Anchor */
-    if (id == 'warden') { const dx = X - W * .635, r = Math.hypot(dx, y - 84) / 76; if (r < 1) { const w = Math.abs(dx + 5 * Math.sin(y * .19) + 7 * Math.sin(y * .071 + 1) - 34), k = Math.min(1, Math.max(0, (y - 8) / 150)) * .9 + fog(X * .03, y * .03) * .2; for (let i = 0; i < 3; i++) px[i] = [58, 30, 122][i] + ([226, 178, 255][i] - [58, 30, 122][i]) * k; if (w < 1.6) for (let i = 0; i < 3; i++) px[i] = [190, 255, 255][i]; m = 0 } else { const f = Math.exp(-(r - 1) * 7) * (.6 + .5 * n1(Math.atan2(dx, y - 84) * 7 + 30, 4)); for (let i = 0; i < 3; i++) px[i] += ([225, 185, 255][i] - px[i]) * Math.min(1, f) } }
-    const o = (y * W + X) * 4; for (let i = 0; i < 3; i++) D[o + i] = Math.round((px[i] + (C[4][i] - px[i]) * Math.min(.9, m) + d) / 9) * 9; D[o + 3] = 255;
-  }
-  x.putImageData(I, 0, 0); const dot = (X, Y, w, h, f, a = 1) => { x.globalAlpha = a; x.fillStyle = f; x.fillRect(Math.round(X), Math.round(Y), w, h) }, out = (X, Y) => id != 'warden' || Math.hypot(X - W * .635, Y - 84) > 80;
-  for (let i = 0; i < 170; i++) { const X = R() * W, Y = R() ** 1.4 * H * .66, a = .35 + R() * .65; if (!out(X, Y)) continue; dot(X, Y, 1, 1, '#fff', a); if (i % 17 == 0) { dot(X - 1, Y, 3, 1, '#fff', a * .7); dot(X, Y - 1, 1, 3, '#fff', a * .7) } }
-  const many = {ignis: 120, matriarch: 60, wick: 26, warden: 34}[id] || 0; for (let i = 0; i < many; i++) { const X = R() * W, Y = H * (1 - R() ** (id == 'ignis' ? 1.7 : 1)) * .85; if (!out(X, Y)) continue; if (id == 'ignis') dot(X, Y, R() < .3 ? 2 : 1, 1 + (R() < .5), R() < .5 ? '#ffd07a' : '#ff7a2a', .9); if (id == 'matriarch') dot(X, Y, 2, 1, R() < .5 ? '#ffb3e0' : '#ff7ac4', .9); if (id == 'warden') { const s = 1 + R() * 3 | 0; for (let k = -s; k <= s; k++) dot(X + k / 2, Y + k, 1 + (Math.abs(k) < s), 1, k < 0 ? '#e2ccff' : '#8f5cff', .85) } if (id == 'wick') { dot(X - 3, Y - 3, 7, 8, '#ffb84a', .22); dot(X - 1, Y - 2, 3, 4, '#ffdf8c', 1); dot(X - 1, Y - 3, 3, 1, '#5b3413', 1) } }
-  c.className = 'sky'; return c;
-}
-
+const CSS = GEAR + `
+.w{all:initial;container-type:inline-size;display:block;position:relative;font:500 17px/1.5 var(--f),system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--d1),var(--d2));--f:Fredoka;--fw:600;--ink:#fff;--btn:#fff;--btnink:#15121f;--soft:#ffffff1f;--over:#ffffff33;--hot:#fff;--onhot:#15121f;--ring:var(--ink);--pan:#15121f;}
+.g{position:relative;height:var(--h,700px);overflow:hidden}
+.sky{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse clamp(320px,46cqw,520px) 46% at 50% 36%,color-mix(in srgb,var(--d3) 62%,#0000),#0000);transition:opacity .5s}.nf .sky{opacity:.5}
+.g:after{content:"";position:absolute;left:0;right:0;bottom:0;height:44%;pointer-events:none;background:linear-gradient(#0000,var(--d2) 62%);opacity:0;transition:opacity .7s}.in .g:after{opacity:.96}
+.v{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y;outline-offset:-6px;transition:opacity .22s}.sw .v{opacity:0}
+h1,h2{font-weight:inherit;text-wrap:balance}
+.a{position:absolute;left:32px;top:26px;line-height:1.2;pointer-events:none;font-size:18px}.a b{display:block;font-size:26px;font-weight:var(--fw)}
+.b{position:absolute;left:0;right:0;bottom:30px;text-align:center;pointer-events:none}.b h2{font-weight:var(--fw);font-size:clamp(38px,4.6cqw,60px);line-height:1.05}.b .j{font-size:18px;margin-top:4px}.b button{pointer-events:auto}
+.c{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px}
+.go,.no{min-height:50px;padding:0 26px;border-radius:25px;font-weight:var(--fw);font-size:18px}.go{background:var(--btn);color:var(--btnink)}.go:hover{opacity:.88}.no:hover,.lk:hover{background:var(--soft)}
+.ar{position:absolute;top:50%;margin-top:-28px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.ar:hover{background:var(--soft)}.ar i{width:15px;height:15px;border:solid currentColor;border-width:0 0 3px 3px;transform:translateX(3px) rotate(45deg)}.ar.l{left:18px}.ar.z{right:18px;transform:scaleX(-1)}
+.ds{position:absolute;right:22px;top:26px;display:flex}.ds button{width:44px;height:44px;display:grid;place-items:center}.ds i{width:9px;height:9px;border-radius:5px;background:currentColor;opacity:.4;transition:.25s}.ds [aria-pressed=true] i{opacity:1;transform:scale(1.5)}
+.lk{position:absolute;top:16px;min-height:46px;padding:0 18px;border-radius:23px;font-weight:var(--fw);z-index:2}.up{left:16px}.ab{right:16px}
+.x{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;width:min(480px,88%);text-align:center;pointer-events:none;z-index:1;transition:left .35s}.x h2{font-weight:var(--fw);font-size:26px;line-height:1.2;margin-bottom:9px}
+.x .bar{height:8px;border:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 24%,#0000);overflow:hidden}.x .bar:after{content:none}.x .bar span{background:var(--ink);border-radius:4px}
+.x p{margin-top:10px;min-height:3em;line-height:1.4}.x p b{font-weight:var(--fw)}.x p b:after{content:". "}
+.p{position:absolute;right:0;top:0;bottom:0;width:38%;background:var(--pan);color:var(--panink,#fff);display:none;flex-direction:column;z-index:1}.nf .p{display:flex}.nf .x{left:31%;width:min(480px,54%)}.nf .ab{color:var(--panink,#fff)}
+.t{padding:70px 20px 0;flex-wrap:wrap}.t button{border-width:2px}.y{flex:1;overflow:auto;padding:18px 28px 28px}.r button,.k>button{border-radius:12px}.r button,.k>button,.t button,.y h3{font-weight:var(--fw)!important}
+:is(.a,.b,.ds,.ar,.lk,.x){transition:opacity .35s}.in :is(.a,.b,.ds,.ar),.w:not(.in) :is(.lk,.x){opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}.in :is(.lk,.x){transition:opacity .45s .5s}.w:not(.in) .p,.hp{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fl{position:absolute;inset:0;z-index:2;pointer-events:none;background:#fff;animation:fl .8s ease-out forwards}@keyframes fl{0%{opacity:0}28%{opacity:.9}100%{opacity:0}}
+.wait{position:absolute;left:50%;margin-left:-70px;width:140px;top:50%;height:4px;border-radius:2px;background:#8886;overflow:hidden}.wait i{display:block;height:100%;background:var(--ink);width:4%}
+.nw{text-align:center;transition:background .7s}.in .nw{background:var(--d2)}.nw>button{min-height:54px;padding:0 22px;font-size:16px}.nw>button:hover{text-decoration:underline;text-underline-offset:4px}.nw>button i{display:none}
+.nw ul{list-style:none;padding:4px 16px 18px;max-width:640px;margin:auto;max-height:340px;overflow:auto;text-align:left}.nl{display:flex;gap:14px;padding:9px 0;align-items:baseline}.nl canvas,.pop{display:none}.nl p{flex:1;line-height:1.4}.nl b{font-weight:var(--fw)}.nl small{font-size:14px;white-space:nowrap}.ex{font-size:15px;padding:0 20px 16px}.nw ul[hidden]+div+.ex{display:none}
+@container(max-width:860px){
+.a{left:20px;top:18px;font-size:16px}.a b{font-size:22px}.b{bottom:20px}.b h2{font-size:clamp(28px,8.1cqw,56px)}.ds{right:50%;transform:translateX(50%);top:auto;bottom:0;display:none}.ar{top:auto;bottom:22px;margin:0;width:50px;height:50px}.ar.l{left:8px}.ar.z{right:8px}
+.g{height:clamp(500px,var(--h,640px),780px)}.p,.nf .p{position:relative;width:auto}.nf .x{left:50%;width:88%}.nf .ab{color:inherit}.t{padding:12px 12px 0}.y{padding:18px 20px 24px;overflow:visible}.nf .p{min-height:300px}.nf .g{height:clamp(360px,54svh,460px)}.nf .x p{min-height:0}.t button{padding:6px 9px}.x{bottom:14px}
+}`;
 /* the fight: his health has one part for every ability. A part that is empty makes him show the next one, and until it is over nothing can hurt him */
 function fight(E, stage, on) {
   const HP = {}; let red = 0, act = 0, F = {}, was;
@@ -808,47 +710,41 @@ function fight(E, stage, on) {
   }; return G;
 }
 
+
 function mount(host, all, kit) {
-  const root = host.shadowRoot || host.attachShadow({mode: 'open'}), bosses = ['warden', 'matriarch', 'ignis', 'wick', 'sovereign', 'thalassor'].map(i => all.find(b => b.id == i)).filter(Boolean), N = bosses.length, RING = 44;
-  root.innerHTML = `<style>${CSS}</style><div class="w" style="--sheet:url(${PIC.sheet})"><div class="g"><canvas class="v" tabindex="0" role="img"></canvas><div class="a"><h1></h1></div><button type="button" class="up" data-up="1">Back to the sky</button><div class="b"></div><div class="x"><h2></h2><div class="bar"><span></span></div><p aria-live="polite"></p></div><div class="wait"><i></i></div></div><div class="p"><div class="t"></div><div class="y"></div></div></div>`;
-  if (!document.querySelector(`link[href="${LETTERS}"]`)) document.head.append(Object.assign(document.createElement('link'), {rel: 'stylesheet', href: LETTERS})); const $ = s => root.querySelector(s), box = $('.w'); $('h1').append(...logo()); const stage = $('.g'), cv = $('.v'), sheet = $('.p'), wide = () => box.clientWidth > 860, skies = {}, cls = {}; for (const b of bosses) { const c = cls[b.id] = clouds(DAY[b.id][5]), h = skies[b.id] = heaven(b.id); c.style.opacity = h.style.opacity = 0; stage.prepend(h, c) }
-  const fr = bosses.map(() => []), isles = {}, AT = 9, me = {k: [[0, 0, 0, 0, 0]], hurt: -99, hits: []}; let spin = 0, aim = 0, grab = 0, inside = false, tab = '', ready = 0, extra = [], soil = [], rooms, sh = 0, big = 0, moved = 0, last = 0, hint = 0;
-  const ang = i => wrap(i / N * 2 * PI + spin), spot = i => [Math.sin(ang(i)) * RING, 0, Math.cos(ang(i)) * RING], ticks = () => performance.now() / 50, idx = () => bosses.indexOf(E.boss);
+  const root = host.shadowRoot || host.attachShadow({mode: 'open'}), bosses = ['warden', 'matriarch', 'ignis', 'sovereign', 'thalassor', 'wick'].map(i => all.find(b => b.id == i)).filter(Boolean);
+  root.innerHTML = `<style>${CSS}</style><div class="w" style="--sheet:url(${PIC.sheet})"><div class="g"><div class="sky"></div><canvas class="v" tabindex="0" role="img"></canvas><h1 class="a">The Cosmic Anchor<b>Dungeon Bosses</b></h1><div class="ds"></div><button type="button" class="ar l" data-turn="-1" aria-label="Previous boss"><i></i></button><button type="button" class="ar z" data-turn="1" aria-label="Next boss"><i></i></button><div class="b"></div><button type="button" class="lk up" data-up="1">Back</button><button type="button" class="lk ab" data-ab="1" aria-expanded="false"></button><div class="x"><h2></h2><div class="bar"><span></span></div><p aria-live="polite"></p></div><div class="wait"><i></i></div></div><div class="p"><div class="t"></div><div class="y"></div></div></div>`;
+  const $ = s => root.querySelector(s), box = $('.w'), stage = $('.g'), cv = $('.v'), sheet = $('.p'), wide = () => box.clientWidth > 860, isles = {}, me = {k: [[0, 0, 0, 0, 0]], hurt: -99, hits: []}; let inside = false, info = false, tab = '', ready = 0, rooms, soil = [], dx = 0, gone = 0, z = 0, at = null; const soft = t => t * t * (3 - 2 * t);
+  const ticks = () => performance.now() / 50;
   const ui = {
-    turn: true, quiet: true, fixed: true, bare: true, ground: b => HUE[(b.home || b).id][2], men: [],
+    quiet: true, fixed: true, bare: true, ground: b => HUE[(b.home || b).id][2], men: [], hurt: () => G.hurt(), land: () => soil, change,
+    /* z runs from 0, the island from afar with a black shape on it, to 1, close to the boss as he really looks */
     frame(s, P) {
-      const W = wide(), b = E.boss, c = b.cam[E.phase - 1]; if (s || P || E.pet) return {room: W ? .6 : .96, shift: W ? -.38 : 0, lift: s ? .2 : .04, floor: W ? -.42 : -.36};
-      if (inside) return {room: W ? .56 : .92, shift: sh, lift: b.id == 'wick' ? .34 : W ? .34 : .28, up: .14, pull: b.id == 'wick' ? 1.8 : W ? 1.26 : 1.16}; const p = spot(idx()), asp = cv.clientWidth / cv.clientHeight, far = RING + Math.max(W ? 76 : 106, 18 / (.32 * asp)); return {room: 1, shift: sh, lift: W ? .16 : .5, cam: [W ? 2.5 : 3, far, -p[2], .31], x: -p[0]};
+      const W = wide(), sh = info && W ? -.38 : 0, wk = E.boss.id == 'wick', set = f => (at = f, f);
+      if (P || E.pet) return set({room: info && W ? .6 : .96, shift: sh, lift: W ? .1 : .02, floor: W || info ? -.52 : -.44});
+      const asp = cv.clientWidth / cv.clientHeight, c = E.boss.cam[E.phase - 1], m = rooms[E.boss.id], R = m ? m[0].R : 6.6;
+      const far = {shift: 0, lift: W ? .14 : .1, cam: [0, 2 * R / (.641 * asp * (W ? wk ? .27 : .42 : wk ? .8 : 1)), 0, .27]};
+      /* close: he fills a box of the picture, his feet on its bottom edge */
+      const top = wk ? .34 : .13, bot = wk ? .66 : W ? .7 : .72, w = info && W ? .56 : .94, d = Math.max(c.tall / (.641 * (bot - top)), 2 * c.wide * .92 / (.641 * asp * w)), near = {shift: sh, lift: 1 - 2 * bot + c.tall / (.641 * d), cam: [c.tall / 2, d, 0, .16]};
+      if (z > 0 && z < 1) { const k = soft(z), n = E.scene ? near.cam : near.cam, cam = far.cam.map((v, i) => i == 1 ? Math.exp(Math.log(v) * (1 - k) + Math.log(n[1]) * k) : v + (n[i] - v) * k); E.cam = [...cam, 0]; return set({room: 1, shift: near.shift * k, lift: far.lift + (near.lift - far.lift) * k, cam}) }
+      const f = s ? {room: info && W ? .6 : .96, shift: sh, lift: W ? .32 : .22} : {room: 1, ...(z ? near : far)}, k = E.calm || !at ? 1 : .07; return set({...f, shift: (at || f).shift + (f.shift - (at || f).shift) * k, lift: (at || f).lift + (f.lift - (at || f).lift) * k});
     },
-    hurt: () => G.hurt(),
-    also(out, V, s) {
-      ui.men = []; extra = []; const b = E.cur, W = cv.clientWidth, H = cv.clientHeight, k = Math.max(W * 1.25 / 640, H * .52 / 150); for (const i in cls) { const cl = cls[i]; cl.style.width = 640 * k + 'px'; cl.style.transform = `translate(${(-W * .125 * (1 + Math.sin(E.scene ? E.yaw : inside ? 0 : spin))).toFixed(1)}px,${(E.scene && E.scene.wide ? H * .1 : 0) + H * .04}px)` }
-      if (b.home) return; soil = []; const hz = rgb(DAY[b.id][2]), show = (h, at, turn, k) => { const m = rooms[h.id]; if (m) soil.push({m: m[0], at, turn, k, fine: 8}, {m: m[1], at, turn, k, haze: [...hz, h.id == 'warden' ? 0 : inside && h == b || E.scene ? .34 : .12]}) }; if (E.scene && E.scene.wide) { show(b, [0, 0, 0], 0, size(b)); return }
-      big = E.calm ? +inside : Math.max(0, Math.min(1, big + (inside ? .045 : -.06))); const o = spot(idx()), t = ticks(), shown = E.scene && b.id != 'wick' ? [] : bosses;
-      for (const [i, h] of shown.entries()) {
-        const p = spot(i), at = [p[0] - o[0], h == b ? 0 : E.calm ? 0 : Math.sin(t * .03 + i * 2) * .5, p[2] - o[2]], I = isle(h), q = project(V, at); if (q[2] < 4 || Math.abs(q[0]) > 1 + 40 / q[2]) continue;
-        show(h, at, ang(i), h == b ? 1 + (size(b) - 1) * big : 1); for (const l of I.l) { l.at = [l.p0[0] + at[0], l.p0[1] + at[1], l.p0[2] + at[2]]; l.m[12] = l.at[0]; l.m[13] = l.at[1]; l.m[14] = l.at[2]; out.push(l) }
-        if (h != b) { const m = h.d.moves[0]; out.push(...E.swap(fr[i], () => E.pose(h, 0, E.calm ? 0 : (performance.now() / 50 + i * 37) % m.len, 1, 1, E.look, {q: Y(ang(i) - (h.yaw ?? .5) * .5), at})).out); if (at[1] > -.3) extra.push({c: h.ice ? [...rgb(h.ice), 1] : [0, 0, 0, .3], g: [1], b: [Math.min(8, h.ice ? h.cam[0].wide * .8 : h.cam[0].foot), at[1] + .03, at[2], at[0]], z: [9.5]}) }
-      }
-      if (!E.scene) soil.push({m: rooms.anchor[0], at: [-o[0], (wide() ? AT : 1) + big * 12 + (E.calm ? 0 : Math.sin(t * .02) * .6), -o[2]], haze: [...hz, .1]});
-      if (!E.scene) { const wk = b.id == 'wick'; me.k = [[0, wk ? -1.9 : b.ice ? -7.1 : -b.cam[0].foot - 1.5, 0, wk ? .5 : b.ice ? 4.6 : 1, 0]]; if (inside || Math.abs(ang(idx())) < .3) { E.person(out, me, 0, t, E.K.folk, inside ? [0, b.tall * .6, 0] : [-4, 3, 40]); ui.men = [me] } }
+    dim: () => 1 - soft(Math.max(0, Math.min(1, (z - .3) / .6))),
+    also(out) {
+      ui.men = []; soil = []; const b = E.cur; if (b.home || E.scene && E.scene.wide) return; const wk = b.id == 'wick', foot = b.cam[0].foot;
+const m = rooms[b.id]; if (m) soil.push({m: m[0], at: [0, 0, 0], turn: 0, k: 1, fine: 8, haze: [...rgb(DUSK[b.id][1]), .5]}); else out.push(...isle(b).l.filter(p => p.at[1] < 0 || p.at[0] > 3));
+      me.k = [[0, wk ? -1.9 : b.ice ? -7.1 : -foot - 1.5, 0, wk ? .5 : b.ice ? 4.6 : 1, 0]]; E.person(out, me, 0, ticks(), E.K.folk, [0, b.tall * .6, 0]); ui.men = [me];
     },
-    more: () => extra, land: () => soil,
     tick(dt) {
-      if (!ready) return; G.tick(); if (!E.drag || inside) spin += wrap(aim - spin) * (E.calm ? 1 : Math.min(1, dt / 210)); sh += ((wide() ? inside ? -.38 : .27 : 0) - sh) * (E.calm ? 1 : Math.min(1, dt / 170));
-      if (!inside && !E.pet) { front(); if (hint && performance.now() > hint && !E.calm && !E.drag) { hint = performance.now() + 5200; turn(1, 1) } }
-      if (!inside && !E.scene) E.yaw = -ang(idx()) + (E.boss.yaw ?? .5) * .5;
+      if (!ready) return; G.tick(); z = Math.max(0, Math.min(1, z + dt / (inside ? 1500 : 900) * (E.calm ? 99 : 1) * (inside ? 1 : -1)));
+      if (!inside && !E.drag) { const y = E.boss.yaw ?? .5, d = wrap(E.yaw - y); E.yaw = y + (Math.abs(d) < .002 ? 0 : d * (E.calm ? 0 : .93)) }
     },
-    pan(dx, start) { if (inside) return false; hint = 0; if (start) { grab = spin; return true } spin = grab + dx / cv.clientWidth * (wide() ? 2.2 : 1.5); aim = -Math.round(-spin / (2 * PI / N)) * (2 * PI / N); aim = Math.round(spin / (2 * PI / N)) * (2 * PI / N); return true },
-    tap(e) {
-      if (!ready) return; hint = 0; const r = cv.getBoundingClientRect(); if (inside || E.pet) { G.blow(e ? e.clientX - r.left : r.width * (wide() ? .31 : .5), e ? e.clientY - r.top : r.height * .5); me.hits = [[ticks() + 1, [0, 4, 0]]]; return }
-      if (!e) return land(E.boss); const n = (e.clientX - r.left) / r.width * 2 - 1 - sh; if (Math.abs(n) < (wide() ? .32 : .5)) land(E.boss); else turn(n > 0 ? 1 : -1);
-    },
-    change
+    pan(d, start) { if (inside) return false; if (start) { dx = 0; return true } dx = d; cv.style.transform = E.calm ? '' : `translateX(${d * .35}px)`; return true },
+    tap(e) { if (!ready) return; if (!inside && !E.pet) return land(); const r = cv.getBoundingClientRect(); G.blow(e ? e.clientX - r.left : r.width / 2, e ? e.clientY - r.top : r.height / 2); me.hits = [[ticks() + 1, [0, 4, 0]]] }
   };
-  const size = b => rooms[b.id] ? 1 / rooms[b.id][0].scale : 1, E = engine(cv, kit, bosses, ui); cv.onkeydown = null; const G = fight(E, stage, change);
-  cv.addEventListener('keydown', e => { if (e.key == 'ArrowLeft' || e.key == 'ArrowRight') { hint = 0; const d = e.key == 'ArrowRight' ? 1 : -1; if (inside) E.yaw += d * .25; else turn(d) } else if (e.key == 'Enter' || e.key == ' ') ui.tap(); else if (e.key == 'Escape' && inside) rise(); else return; e.preventDefault() });
-  /* Wick's island. The others are cut out of the real dungeons, see rooms/pack.py */
+  const E = engine(cv, kit, bosses, ui); cv.onkeydown = null; const G = fight(E, stage, change);
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { cv.style.transform = ''; if (!inside && n == 'pointerup' && Math.abs(dx) > 45) step(dx < 0 ? 1 : -1); dx = 0 });
+  cv.addEventListener('keydown', e => { if (e.key == 'ArrowLeft' || e.key == 'ArrowRight') { const d = e.key == 'ArrowRight' ? 1 : -1; if (inside) E.yaw += d * .25; else step(d) } else if (e.key == 'Enter' || e.key == ' ') ui.tap(); else if (e.key == 'Escape' && inside) rise(); else return; e.preventDefault() });
   function isle(b) {
     if (isles[b.id]) return isles[b.id]; const l = [], s = 3, R = rnd1(b.id.length * 71 + 3), put = (n, x, y, z, k, q) => lay(E, l, n, x, y, z, k, q); if (b.id != 'wick') return isles[b.id] = {l};
     /* one block is one block, so that he and the player have their true size */
@@ -858,28 +754,28 @@ function mount(host, all, kit) {
     for (let y = 0; y < 2; y++) put('oak_log', 3.6, y + .47, 1, [.3, 1, .3]); put('glowstone', 3.6, 2.27, 1, .6);
     for (const p of l) p.p0 = [...p.at]; return isles[b.id] = {l};
   }
-  /* the island in front is the one the picture is measured from */
-  function front() { let b, d = 9; bosses.forEach((h, i) => { const k = Math.abs(ang(i)); if (k < d) { d = k; b = h } }); if (b != E.boss) { const a = spot(idx()), z = spot(bosses.indexOf(b)), cam = E.cam; if (cam) { cam[2] += a[2] - z[2]; cam[4] += a[0] - z[0] } E.choose(b, 1); G.quiet(); E.yaw = -ang(idx()) + (b.yaw ?? .5) * .5 } }
-  function turn(n) { const s = 2 * PI / N; aim = Math.round((Math.round(aim / s) - n)) * s }
-  function to(b) { const s = 2 * PI / N; aim = -bosses.indexOf(b) * s; spin = E.calm ? aim : spin }
-  function land(b) { hint = 0; to(b); spin = aim; front(); inside = true; G.fresh(b); tab = ''; box.classList.add('in'); change() }
-  function rise() { if (E.pet) E.leave(); else if (E.scene) E.stop(); if (E.phase > 1) E.form(1); inside = false; G.quiet(); box.classList.remove('in'); change(); const g = $('.go'); if (g) g.focus({preventScroll: true}) }
+
+  const step = n => show(bosses[(bosses.indexOf(E.boss) + n + bosses.length) % bosses.length]);
+  function show(b) { if (b == E.boss) return; const n = ++gone, go = () => { if (n != gone) return; at = null; z = 0; E.choose(b); box.classList.remove('sw') }; if (E.calm) return go(); box.classList.add('sw'); setTimeout(go, 210) }
+  function land(i) { inside = true; info = !!i; tab = ''; G.fresh(E.boss); change(); $(i ? '.ab' : '.up').focus({preventScroll: true}) }
+  function rise() { if (E.pet) E.leave(); else if (E.scene) E.stop(); if (E.phase > 1) E.form(1); inside = info = false; G.quiet(); change(); const g = [...root.querySelectorAll('.go')].find(e => e.offsetParent); if (g) g.focus({preventScroll: true}) }
   function change() {
-    if (!ready) return; const b = E.boss, [p, q] = HUE[b.id]; box.style.setProperty('--p', p); box.style.setProperty('--q', q); for (const k in skies) skies[k].style.opacity = cls[k].style.opacity = k == b.id ? 1 : 0;
-    const B = $('.b'); if (B.dataset.of != b.id) { B.dataset.of = b.id; keep(root, B, () => { const l = button('', {turn: -1}, null, {className: 'ar', ariaLabel: 'Previous island'}), r = button('', {turn: 1}, null, {className: 'ar z', ariaLabel: 'Next island'}); l.append(el('i')); r.append(el('i')); B.replaceChildren(el('h2', '', {}, ...named(b)), el('div', '', {}, l, button(b.id == 'wick' ? 'Visit him' : `Fight ${him(b)}`, {land: 1}, null, {className: 'go'}), r)) }) }
-    if (!inside) return; const won = G.won(); const X = $('.x'), H = $('.x h2'), nm = E.pet ? E.pet.name : b.name; if (H.dataset.of != nm) { H.dataset.of = nm; H.replaceChildren(...named(b, E.pet)) } $('.x .bar span').style.width = G.left(b) * 100 + '%'; X.style.setProperty('--n', G.parts(b)); $('.x .bar').hidden = b.id == 'wick' || !!E.pet; X.classList.toggle('safe', G.safe() && !G.state.end); const [w1, w2] = G.word(b); $('.x p').replaceChildren(...(w1 ? [el('b', w1)] : []), w2); $('.up').textContent = 'Back to the sky';
-    keep(root, sheet, () => { const P = pages(E, tab); tab = P.tab; $('.t').replaceChildren(...P.tabs); $('.y').replaceChildren(...(won ? [el('div', '', {className: 'r', style: 'margin-bottom:14px'}, button('Fight again', {again: 1}))] : []), ...P.body) });
+    if (!ready) return; const b = E.boss, S = box.style; box.className = `w${inside ? ' in' : ''}${info ? ' nf' : ''}${box.classList.contains('sw') ? ' sw' : ''}`; DUSK[b.id].forEach((c, i) => S.setProperty('--d' + (i + 1), c)); S.setProperty('--p', HUE[b.id][0]); S.setProperty('--q', HUE[b.id][1]);
+    const acts = () => el('div', '', {className: 'c'}, button(b.id == 'wick' ? 'Visit him' : `Fight ${him(b)}`, {land: 1}, null, {className: 'go'}), button(`About ${him(b)}`, {about: 1}, null, {className: 'no'}));
+    if ($('.b').dataset.of != b.id) { $('.b').dataset.of = b.id; keep(root, stage, () => { $('.b').replaceChildren(el('h2', b.name), el('p', JOB[b.id], {className: 'j'}), acts()); $('.ds').replaceChildren(...bosses.map(h => { const k = button('', {to: h.id}, h == b, {ariaLabel: h.name}); k.append(el('i')); return k })) }) }
+    if (!inside) return; const won = G.won(), [w1, w2] = G.word(b); $('.x h2').textContent = E.pet ? E.pet.name : b.name; $('.x .bar span').style.width = G.left(b) * 100 + '%'; $('.x .bar').hidden = b.id == 'wick' || !!E.pet; $('.x p').replaceChildren(...(w1 ? [el('b', w1)] : []), w2); const A = $('.ab'); A.textContent = info ? 'Close' : `About ${him(b)}`; A.setAttribute('aria-expanded', info);
+    if (info) keep(root, sheet, () => { const P = pages(E, tab); tab = P.tab; $('.t').replaceChildren(...P.tabs); $('.y').replaceChildren(...(won ? [el('div', '', {className: 'r', style: 'margin-bottom:14px'}, button('Fight again', {again: 1}))] : []), ...P.body) });
   }
   root.addEventListener('click', e => {
-    const k = e.target.closest('button'); if (!k) return; const d = k.dataset; hint = 0; if (d.turn) turn(+d.turn); if (d.land) { land(E.boss); $('.up').focus({preventScroll: true}) } if (d.up) rise(); if (d.again) { E.leave(); G.fresh(E.boss); tab = ''; change() }
+    const k = e.target.closest('button'); if (!k) return; const d = k.dataset; if (d.turn) step(+d.turn); if (d.to) show(bosses.find(b => b.id == d.to)); if (d.land) land(); if (d.about) land(1); if (d.up) rise(); if (d.ab) { info = !info; change(); } if (d.again) { E.leave(); G.fresh(E.boss); tab = ''; change() }
     if (d.tab && d.tab != tab) { if (E.pet) { const w = G.won(); E.leave(); if (w) G.fresh(E.boss) } else if (E.ability) E.stop(); tab = d.tab; if (tab == 'Pet') { G.quiet(); if (G.HP[E.boss.id] === 0) G.fresh(E.boss); E.meet(false) } $('.y').scrollTop = 0; change() }
-    if (d.d == 1) { if (E.pet) E.leave(); else if (E.scene) E.stop(); G.fresh(E.boss); G.win(); return } if (d.m || d.f || d.o || d.d) { press(E, d, G); if (d.o) change() } if (inside && !d.up && !wide() && stage.getBoundingClientRect().top < -80) stage.scrollIntoView({behavior: E.calm ? 'auto' : 'smooth'});
+    if (d.d == 1) { if (E.pet) E.leave(); else if (E.scene) E.stop(); G.fresh(E.boss); G.win(); return } if (d.m || d.f || d.o || d.d) { press(E, d, G); if (d.o) change(); if (!wide() && stage.getBoundingClientRect().top < -80) stage.scrollIntoView({behavior: E.calm ? 'auto' : 'smooth'}) }
   });
-  const fix = () => { if (wide()) stage.append(sheet); else box.append(sheet) };
+  const fix = () => { if (wide()) stage.append(sheet); else stage.after(sheet) };
   (async () => {
     const ok = await E.load(u => $('.wait i').style.width = 4 + u * 96 + '%'); $('.wait').remove(); if (!ok) { $('.a').append(el('p', "This browser can't show the 3D models.")); return }
-    for (const b of bosses) G.fresh(b); rooms = {}; (await E.builds(window.CrestRooms)).forEach((m, i) => rooms[['matriarch', 'ignis', 'sovereign', 'thalassor', 'warden', 'anchor'][i]] = m); E.choose(bosses[0]); fix(); const src = host.dataset.news ?? NEWSFEED; if (src && src != 'off') box.classList.add('hn'), host.news = news(E, root, stage, box, bosses, src, () => G.safe() || E.drag); fix(); new ResizeObserver(fix).observe(box); ready = 1; const st = bosses.find(b => b.id == host.dataset.start); if (st) { to(st); spin = aim; front() } change(); hint = performance.now() + 5200;
-    host.crest = E; host.design = {go: i => { const b = bosses.find(b => b.id == i); if (inside) rise(); land(b) }, to: i => { if (inside) rise(); hint = 0; to(bosses.find(b => b.id == i)); spin = aim; front() }, rise, G};
+    for (const b of bosses) { G.fresh(b); b.dust = 0 } rooms = {}; (await E.builds(window.CrestRooms)).forEach((m, i) => rooms[['matriarch', 'ignis', 'sovereign', 'thalassor', 'warden', 'anchor'][i]] = m); for (const k in rooms) { const m = rooms[k][0], P = m.P, l = []; for (let i = 0; i < P.length; i += 16) l.push(Math.hypot(P[i] * m.scale + m.at[0], P[i + 2] * m.scale + m.at[2])); m.R = l.sort((a, b) => a - b)[l.length * .97 | 0] } E.choose(bosses[0]); fix(); new ResizeObserver(fix).observe(box); const src = host.dataset.news ?? NEWSFEED; E.hush = 1; if (src && src != 'off') host.news = news(E, root, stage, box, bosses, src, () => E.drag); const nw = $('.nw'); if (nw) nw.addEventListener('click', () => nw.scrollIntoView({behavior: E.calm ? 'auto' : 'smooth', block: 'nearest'})); ready = 1; const st = bosses.find(b => b.id == host.dataset.start); if (st) E.choose(st);  change();
+    host.crest = E; host.design = {get z() { return z }, go: i => { if (inside) rise(); z = 0; at = null; E.choose(bosses.find(b => b.id == i)); land() }, to: i => { if (inside) rise(); z = 0; at = null; E.choose(bosses.find(b => b.id == i)) }, rise, land, G}; host.dispatchEvent(new Event('ready'));
   })();
 }
 
