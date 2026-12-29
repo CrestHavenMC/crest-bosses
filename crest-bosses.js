@@ -8,7 +8,7 @@
   short: "Matriarch",
   place: "Titan of nature, asleep in the Whispering Conservatory",
   lore: [
-    "The founders tried chains, fire and stone. Then one of them, the Gardener, tried a song, and the Matriarch lay down to listen. She slept in blossom for centuries.",
+    "The founders tried chains, fire and stone. Then one of them, who kept a garden, tried a song, and the Matriarch lay down to listen. She slept in blossom for centuries.",
     "Now a splinter of the broken Anchor runs through her heart, and half of her has woken in crystal. She still hums the song, but she loses the last notes. She grows whatever she is given, and lately she has been given fear.",
   ],
   abilities: [
