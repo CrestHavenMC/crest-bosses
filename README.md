@@ -1,6 +1,6 @@
 # CrestHaven: The Cosmic Anchor, Dungeon Bosses
 
-`crest-bosses.js` shows CrestHaven's sky islands on a web page: the five dungeon bosses and Wick in 3D, with their abilities, fights, defeats, costumes and pets. `ends0.js` to `ends4.js` hold the defeat scenes and are loaded only when they are needed, so keep them next to it.
+`crest-bosses.js` shows CrestHaven's sky islands on a web page: the five dungeon bosses and Wick in 3D, with their abilities, fights, costumes and pets.
 
 ```html
 <div class="crest-bosses" data-start="warden"></div><script src="https://cdn.jsdelivr.net/gh/CrestHavenMC/crest-bosses@main/crest-bosses.js"></script>
