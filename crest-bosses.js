@@ -632,7 +632,7 @@ const NAMES = `
 .n-matriarch{font-family:"Berkshire Swash",serif;--ink:#23133a;--fill:linear-gradient(96deg,#d9ffb8 0,#ff9fd6 26%,#ff5fb8 48%,#a63bff 53%,#7a1fe0 78%,#3f0f86);--gl:drop-shadow(0 .05em 0 #4a8f2e)}
 /* Ignis: struck out of iron that is still hot below */
 .n-ignis{font-family:"Alfa Slab One",serif;font-size:.88em;letter-spacing:.015em;--ink:#1d0f0c;--fill:linear-gradient(#8d8583 0,#5b4f4d 34%,#b8330c 52%,#ff8a1c 72%,#ffe27a);--gl:drop-shadow(0 0 .14em #ff6a00)}
-.n-ignis .f{background-size:100% 150%;animation:heat 3.2s ease-in-out infinite alternate}@keyframes heat{from{background-position:0 0}to{background-position:0 60%}}
+.n-ignis .f{background-size:100% 150%;animation:heat 3.2s ease-in-out infinite alternate}@keyframes heat{from{background-position:0 45%}to{background-position:0 100%}}
 /* the Pale Sovereign: carved for a king, snow on top and ice below */
 .n-sovereign{font-family:"Cinzel",serif;font-weight:900;letter-spacing:.05em;--ink:#173a66;--fill:linear-gradient(#fff 0,#fff 34%,#bfe6ff 40%,#6fb9f5 68%,#d8f3ff);--gl:drop-shadow(0 .07em 0 #8fd0ff)}
 /* Thalassor: old sea letters that ride the swell */
