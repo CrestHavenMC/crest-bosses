@@ -1,4 +1,4 @@
-# CrestHaven: The Cosmic Anchor, Dungeon Bosses
+# CrestHaven Dungeons: The Cosmic Anchor
 
 `crest-bosses.js` shows CrestHaven's five dungeon bosses and Wick on a web page. Each one stands on a floating island as a black shape. Tap it to move in and see the real boss in 3D, with abilities, a fight, costumes and a pet.
 
