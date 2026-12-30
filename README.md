@@ -11,3 +11,13 @@
 At the bottom is a list of recent dungeon wins and pet drops. The CrestNews plugin writes it to `news.json` in the repository `CrestHavenMC/crest-news`. Until that file exists, the list is not shown. `data-news="off"` hides it.
 
 An older design is on the branch `design-1`.
+
+# The website (branch `website`, folder `site`)
+
+`crest-site.js` draws the whole CrestHaven website over the old Carrd page. In Carrd it is one Embed: Type Code, Style Hidden, Location Head.
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/CrestHavenMC/crest-bosses@website/site/crest-site.js"></script>
+```
+
+Remove that Embed and publish, and the old Carrd page is back. Changes pushed to this branch can take up to 12 hours to reach the site.
