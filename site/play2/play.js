@@ -445,7 +445,7 @@ const open = async (host, opt = {}) => {
   const set = { gamma: .9, sound: .6, sens: 1, fov: 70, ...JSON.parse((() => { try { return localStorage.crestPlay || '{}' } catch { return '{}' } })()) }, keep = () => { try { localStorage.crestPlay = JSON.stringify(set) } catch {} };
 
   // -------------------------------------------------------------- loading
-  const script = f => new Promise((ok, no) => { if (self.CREST_PLAY && (CREST_PLAY[f] )) return ok(); const s = document.createElement('script'); s.src = base + 'data/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load ' + f)); document.head.append(s) });
+  const script = (f, tries = 3) => new Promise((ok, no) => { if (self.CREST_PLAY && CREST_PLAY[f]) return ok(); const s = document.createElement('script'); s.src = base + 'data/' + f + '.js'; s.onload = ok; s.onerror = () => { s.remove(); tries > 1 ? setTimeout(() => script(f, tries - 1).then(ok, no), 700) : no(new Error('Could not load ' + f)) }; document.head.append(s) });
   const worker = new Worker(URL.createObjectURL(new Blob(['(' + crestWorker + ')()'], { type: 'text/javascript' })));
   let blocks, TEX, waiting = {};
   const reply = t => new Promise(r => waiting[t] = r);
@@ -951,7 +951,7 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
     cine = t => { const a = Math.sin((calm ? 0 : t) * .006) * 5; return { p: [.5 + a, 20.6, 61.5], yaw: 180 - a * 1.1, pitch: -9 } };
   }
   const started = go(first); const play = $('.start .go'); play.disabled = true; await started; if (cine) $('.start').hidden = false; play.disabled = false; play.textContent = 'Play';
-  const begin = id => { cine = null; $('.start').hidden = true; close(); if (id != 'hub') return go(id); warp([.5, 17, 88.5], 180); G.told.clear(); title(...NAMES.hub.slice(0, 1), 'Walk through a gate to enter a dungeon', PAL.hub) }; on(play, 'click', () => begin('hub')); if (opt.skip) close();
+  const begin = id => { cine = null; $('.start').hidden = true; close(); if (id != 'hub' || !G) return go(id); warp([.5, 17, 88.5], 180); G.told.clear(); title(...NAMES.hub.slice(0, 1), 'Walk through a gate to enter a dungeon', PAL.hub) }; on(play, 'click', () => begin('hub')); if (opt.skip) close();
   api.begin = begin; return api;
 };
 const HTML = `<canvas></canvas><div class="fade on"></div><div class="aim"></div><div class="title" role="status"></div><div class="foes" hidden></div><div class="sting"></div><div class="hint" role="status"></div>
