@@ -308,14 +308,14 @@ void main(){int i=int(b.x+.5);vec3 w=p[i].xyz+r(q[i],a*p[i].w),k=r(q[i],n);k*=k*
     tick() {
       const inside = this.in(me); if (!this.st) { if (inside && !(env.busy())) this.start(); return inside }
       if (this.st == 1) { if (now % 6 == 0) this.aim();
-        for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].t <= now) { const q = this.queue.splice(i, 1)[0]; mobs.push(new Mob(q.k, q.at, this, q.big)) }
+        for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].t <= now) { const q = this.queue.splice(i, 1)[0]; const m = new Mob(q.k, q.at, this, q.big); mobs.push(m); if (q.big) this.mini = m }
         if (!this.queue.length && !mobs.some(m => m.hall == this && !m.dead)) {
-          if (this.r.boss && !this.big) { this.big = 1; const [k, , n, role] = this.r.boss, p = mix2(this.r.spawns.slice()).sort((a, b) => Math.min(9, Math.hypot(b[0] - me.x, b[2] - me.z)) - Math.min(9, Math.hypot(a[0] - me.x, a[2] - me.z)))[0]; this.queue.push({ k, at: p, t: now + 36, big: 1 }); title(n, role, env.pal()); noise('gate', .5) }
+          if (this.r.boss && !this.big) { this.big = 1; if (!G.told.has('mini')) { G.told.add('mini'); hint('A mini boss takes 3 hits.', 6) } const [k, , n, role] = this.r.boss, p = mix2(this.r.spawns.slice()).sort((a, b) => Math.min(9, Math.hypot(b[0] - me.x, b[2] - me.z)) - Math.min(9, Math.hypot(a[0] - me.x, a[2] - me.z)))[0]; this.queue.push({ k, at: p, t: now + 36, big: 1 }); title(n, role, env.pal()); noise('gate', .5) }
           else if (this.left <= 0) { this.st = 2; title(this.r.name, this.r.boss ? 'All quiet again' : 'Cleared', env.pal()); noise('chime', .7); noise('chime', .5, 1.5) } } }
       return inside }
   }
   class Mob extends Figure {
-    constructor(k, at, hall, big) { const M = D.models[k]; super(M, at[0] + .5 + rnd(-.3, .3), at[1], at[2] + .5 + rnd(-.3, .3), rnd(0, 360)); this.y = this.py = floor(this.x, at[1] + .2, this.z) ?? at[1]; this.hall = hall; this.big = big; this.grow = .05; this.r = M.r; this.taste = Math.random(); this.pace = M.speed ** 2 * 2.16; this.cool = {}; this.wait = 12 + Math.random() * 25; this.face(me.x, me.z, 360); this.pyaw = this.yaw; this.shine(); const c = env.pal(); for (let i = 0; i < (big ? 40 : 14); i++) puff('poof', this.x + bell() * M.r, this.y + rnd(0, M.h * .8), this.z + bell() * M.r, bell() * .03, .02, bell() * .03, { size: big ? 2.4 : 1.4, color: mix(c[0], 0xffffff, .5) }); cry(big ? 'boom' : 'poof wool', [this.x, this.y, this.z], big ? 2 : .5, big ? .6 : 1.2); (M.L ??= M.attacks.map(a => lines(a[4]))) }
+    constructor(k, at, hall, big) { const M = D.models[k]; super(M, at[0] + .5 + rnd(-.3, .3), at[1], at[2] + .5 + rnd(-.3, .3), rnd(0, 360)); this.y = this.py = floor(this.x, at[1] + .2, this.z) ?? at[1]; this.hall = hall; this.big = big; this.hp = big ? 3 : 1; this.grow = .05; this.r = M.r; this.taste = Math.random(); this.pace = M.speed ** 2 * 2.16; this.cool = {}; this.wait = 12 + Math.random() * 25; this.face(me.x, me.z, 360); this.pyaw = this.yaw; this.shine(); const c = env.pal(); for (let i = 0; i < (big ? 40 : 14); i++) puff('poof', this.x + bell() * M.r, this.y + rnd(0, M.h * .8), this.z + bell() * M.r, bell() * .03, .02, bell() * .03, { size: big ? 2.4 : 1.4, color: mix(c[0], 0xffffff, .5) }); cry(big ? 'boom' : 'poof wool', [this.x, this.y, this.z], big ? 2 : .5, big ? .6 : 1.2); (M.L ??= M.attacks.map(a => lines(a[4]))) }
     tick() {
       this.keep(); if (this.grow < 1) this.grow = Math.min(1, this.grow + .1); const M = this.M; aura(this);
       if (this.dead) { const t = this.t; steps(this, M.dl ??= lines(M.dying), t); if (t >= this.len + 2) { for (let i = 0; i < (this.big ? 40 : 12); i++) puff('poof', this.x + bell() * M.r, this.y + rnd(.1, M.h * .5), this.z + bell() * M.r, bell() * .04, .03, bell() * .04, { size: this.big ? 2.2 : 1.2 }); this.gone = 1 } return }
@@ -329,7 +329,9 @@ void main(){int i=int(b.x+.5);vec3 w=p[i].xyz+r(q[i],a*p[i].w),k=r(q[i],n);k*=k*
       for (const o of mobs) if (o != this && !o.dead && o.hall == this.hall) { const x = this.x - o.x, z = this.z - o.z, q = Math.hypot(x, z) || .01, r = (this.r + o.r) * .85; if (q < r) this.step(this.x + x / q * Math.min(.06, r - q), this.z + z / q * Math.min(.06, r - q)) }
       if (d < this.r + .85 && level && d > .01) this.step(this.x - dx / d * .14, this.z - dz / d * .14) }
     step(x, z) { const i = this.hall.id(x, this.y, z); if (i < 0) return; const y = floor(x, this.y, z); if (y == null) return; this.x = x; this.z = z; this.y += clamp(y - this.y, -.45, .3) }
-    hit() { if (this.dead) return; this.dead = 1; this.move = null; this.red = 8; this.play('death', 2); cry(this.M.hurt, [this.x, this.y + 1, this.z], 1.4, 1); noise('thud', .8, 1); for (let i = 0; i < (slim ? 6 : 12); i++) puff('crit', this.x + bell() * this.r, this.y + this.M.h * rnd(.3, .8), this.z + bell() * this.r, bell() * .2, rnd(0, .2), bell() * .2); this.hall.left--; }
+    hit() { if (this.dead) return; this.red = 8; this.hp--; const last = this.hp <= 0;
+      if (last) { this.dead = 1; this.move = null; this.play('death', 2); this.hall.left-- } else { const x = this.x - me.x, z = this.z - me.z, d = Math.hypot(x, z) || 1; this.step(this.x + x / d * .35, this.z + z / d * .35) }
+      cry(this.M.hurt, [this.x, this.y + 1, this.z], 1.4, 1); noise('thud', .8, 1); for (let i = 0; i < (slim ? 6 : 12); i++) puff('crit', this.x + bell() * this.r, this.y + this.M.h * rnd(.3, .8), this.z + bell() * this.r, bell() * .2, rnd(0, .2), bell() * .2) }
   }
 
   // -------------------------------------------------------------- Wick. Nobody can hurt him, but he may be stroked
@@ -397,7 +399,7 @@ void main(){int i=int(b.x+.5);vec3 w=p[i].xyz+r(q[i],a*p[i].w),k=r(q[i],n);k*=k*
     if (wick) wick.shine() };
   let shown = ''; const foes = s => { if (s == shown) return; shown = s; const e = env.$('.foes'); e.textContent = s; e.hidden = !s };
   const tick = n => {
-    now = n; if (!D) return; let s = ''; for (const h of halls) if (h.tick() && h.st == 1) s = h.r.name + ' · ' + (h.left == 1 && h.big ? h.r.boss[2] : h.left + (h.left == 1 ? ' enemy left' : ' enemies left')); foes(s);
+    now = n; if (!D) return; let s = ''; for (const h of halls) if (h.tick() && h.st == 1) s = h.left == 1 && h.big ? h.r.boss[2] + ' ' + '♥'.repeat(h.mini ? h.mini.hp : 3) + '♡'.repeat(h.mini ? 3 - h.mini.hp : 0) : h.r.name + ' · ' + h.left + (h.left == 1 ? ' enemy left' : ' enemies left'); foes(s);
     for (const m of mobs) m.tick(); if (mobs.some(m => m.gone)) mobs = mobs.filter(m => !m.gone);
     if (boss) { boss.keep(); if (boss.far < 60) { aura(boss); if (boss.far < 42 && Math.abs(me.y - boss.y) < 16) { const off = Math.abs(((Math.atan2(-(me.x - boss.x), me.z - boss.z) / RAD - boss.yaw) % 360 + 540) % 360 - 180); if (off > 12) boss.turning = 1; else if (off < 2) boss.turning = 0; if (boss.turning) boss.face(me.x, me.z, 1.6); if (!boss.told && boss.far < 30) { boss.told = 1; hint((touch ? 'Tap ' : 'Click ') + boss.name + ', to learn how to fight for real.', 8) } } } }
     if (wick) { if (!wick.hidden) wick.tick(); if (maren) wickInHub(wick) } if (maren) { maren.tick(); gate.clock++ }
