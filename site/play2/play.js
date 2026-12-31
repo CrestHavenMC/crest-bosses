@@ -69,11 +69,11 @@ const crestWorker = () => {
     const out = [new Out(), new Out(), new Out()], x0 = sx * 16, y0 = sy * 16, z0 = sz * 16, x1 = Math.min(16, W - x0), y1 = Math.min(16, H - y0), z1 = Math.min(16, D - z0);
     let any = false, open = 0;
     for (let y = 0; y < y1; y++) for (let z = 0; z < z1; z++) for (let x = 0, i = at(x0, y0 + y, z0 + z); x < x1; x++, i++) { if (mapA[vox[i]]) any = true; if (!occA[vox[i]]) open++ }
-    if (!open) return { vis: 0 };
     if (any) for (let d = 0; d < 6; d++) {
       const [dx, dy, dz] = DIR[d], u = U[d], v = V[d], sd = dx + dy * PXZ + dz * PW, su = u[0] + u[1] * PXZ + u[2] * PW, sv = v[0] + v[1] * PXZ + v[2] * PW, nu = u[0] ? x1 : u[2] ? z1 : y1, nv = v[0] ? x1 : v[2] ? z1 : y1, nd = dx ? x1 : dy ? y1 : z1;
       const ou = u[0] + u[1] + u[2] < 0 ? nu - 1 : 0, ov = v[0] + v[1] + v[2] < 0 ? nv - 1 : 0;
-      for (let k = 0; k < nd; k++) {
+      // solid all through: only its outside can be seen, against the sections beside it
+      for (let k = open || dx + dy + dz < 0 ? 0 : nd - 1; k < (open || dx + dy + dz > 0 ? nd : 1); k++) {
         let some = false;
         for (let b = 0; b < nv; b++) for (let a = 0; a < nu; a++) {
           const ca = ou ? ou - a : a, cb = ov ? ov - b : b, m = b * 16 + a; key[m] = 0;
@@ -104,9 +104,11 @@ const crestWorker = () => {
           // the first corner in block units
           const sgn = (s, n, c) => s < 0 ? n - c : c, X = x0 + (dx ? k + (dx > 0) : u[0] ? sgn(u[0], nu, a) : sgn(v[0], nv, b)), Y = y0 + (dy ? k + (dy > 0) : sgn(v[1], nv, b)), Z = z0 + (dz ? k + (dz > 0) : u[2] ? sgn(u[2], nu, a) : sgn(v[2], nv, b));
           const g = [0, 1, 2, 3].map(c => lit[m * 4 + c]), br = c => (g[c] >> 16) / 60 + (g[c] >> 8 & 255) / 60 - (g[c] & 255) * .5, turn = br(0) + br(2) < br(1) + br(3) ? 1 : 0;
+          const lap = !cl ? 1 / 128 : 0;     // full blocks reach a hair over their neighbours, or the sky glints through the seams
           for (let n = 0; n < 4; n++) {
             const c = n + turn & 3, iu = c > 1 ? w : 0, iv = c == 1 || c == 2 ? h : 0, l = g[c];
-            o.v(X + u[0] * iu + v[0] * iv, Y + v[1] * iv, Z + u[2] * iu + v[2] * iv, t, (l >> 16) * 4, (l >> 8 & 255) * 4, SHADE[d] * (1 - .2 * (l & 255)), 0, r ? iv : iu, r ? iu : iv);
+            const gu = iu + (iu ? lap : -lap), gv = iv + (iv ? lap : -lap);
+            o.v(X + u[0] * gu + v[0] * gv, Y + v[1] * gv, Z + u[2] * gu + v[2] * gv, t, (l >> 16) * 4, (l >> 8 & 255) * 4, SHADE[d] * (1 - .2 * (l & 255)), 0, r ? iv : iu, r ? iu : iv);
           }
         }
       }
@@ -124,7 +126,7 @@ const crestWorker = () => {
       }
       if (B.w) fluid(out, B, i, X, Y, Z);
     }
-    return { a: out[0].done(), b: out[1].done(), c: out[2].done(), vis: rooms(x0, y0, z0, x1, y1, z1, open) };
+    return { a: out[0].done(), b: out[1].done(), c: out[2].done(), vis: open && rooms(x0, y0, z0, x1, y1, z1, open) };
   };
   const wet = (i, w) => vox[i] && blocks[vox[i] - 1].w == w, high = (i, w) => { if (!wet(i, w)) return -1; if (wet(i + PXZ, w)) return 1; const h = blocks[vox[i] - 1].h; return h ? h / 9 : 8 / 9 };
   const fluid = (out, B, i, X, Y, Z) => {
@@ -806,13 +808,24 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
   // -------------------------------------------------------------- one picture
   let view = new Float32Array(16), scale = slim ? .8 : 1, slow = 0, lastSec = -1, stamp = 0, t0 = performance.now(), acc = 0, playing = false, alive = true, fps = 0;
   const PAIR = {}; { let b = 0; for (let p = 0; p < 6; p++) for (let q = p + 1; q < 6; q++, b++) PAIR[p * 6 + q] = PAIR[q * 6 + p] = 1 << b }
+  let been = new Int32Array(0);
   /** Which sections can be seen from here through open air, whatever way the player looks. */
   const reach = () => {
     const sx = clamp(Math.floor((eye[0] - G.O[0]) / 16), 0, G.nx - 1), sy = clamp(Math.floor((eye[1] - G.O[1]) / 16), 0, G.ny - 1), sz = clamp(Math.floor((eye[2] - G.O[2]) / 16), 0, G.nz - 1), k = (sy * G.nz + sz) * G.nx + sx;
-    if (k == lastSec && !G.dirty) return; lastSec = k; G.dirty = false; stamp++; const q = [[sx, sy, sz, -1, 0]], l = G.list = []; G.sec[k].seen = stamp; const far = slim ? 8 : 14;
-    for (let i = 0; i < q.length; i++) {
-      const [x, y, z, from, used] = q[i], s = G.sec[(y * G.nz + z) * G.nx + x]; if (s.a || s.b || s.c) l.push(s);
-      for (let d = 0; d < 6; d++) { if (used >> (d ^ 1) & 1 || from >= 0 && (d == from || !(s.vis & PAIR[from * 6 + d]))) continue; const a = x + (d == 5) - (d == 4), b = y + (d == 1) - (d == 0), c = z + (d == 3) - (d == 2); if (a < 0 || b < 0 || c < 0 || a >= G.nx || b >= G.ny || c >= G.nz) continue; if (Math.max(Math.abs(a - sx), Math.abs(c - sz)) > far) continue; const n = G.sec[(b * G.nz + c) * G.nx + a]; if (n.seen == stamp) continue; n.seen = stamp; q.push([a, b, c, d ^ 1, used | 1 << d]) }
+    if (k == lastSec && !G.dirty) return; lastSec = k; G.dirty = false; stamp++; const l = G.list = [], far = slim ? 10 : 18, { nx, ny, nz, sec } = G;
+    const list = s => { if (s.seen != stamp) { s.seen = stamp; if (s.a || s.b || s.c) l.push(s) } }; list(sec[k]);
+    // A look never turns back, so each of the eight ways between the axes is followed by itself. A section counts once for each side it is entered from:
+    // from another side it can lead on to other places, and stopping at the first would leave holes in the walls
+    for (let o = 0; o < 8; o++) {
+      const go = [o & 1, 2 | o >> 1 & 1, 4 | o >> 2 & 1], q = [k * 8 + 7]; been.length < sec.length && (been = new Int32Array(sec.length)); been.fill(0);
+      for (let i = 0; i < q.length; i++) {
+        const j = q[i] >> 3, e = q[i] & 7, x = j % nx, z = Math.floor(j / nx) % nz, y = Math.floor(j / nx / nz), vis = sec[j].vis;
+        for (let d3 = 0; d3 < 3; d3++) {
+          const d = go[d3]; if (e < 3 && (e == d3 ? !(vis & PAIR[(d ^ 1) * 6 + d]) : !(vis & PAIR[(go[e] ^ 1) * 6 + d]))) continue;
+          const a = x + (d == 5) - (d == 4), b = y + (d == 1) - (d == 0), c = z + (d == 3) - (d == 2); if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz || Math.max(Math.abs(a - sx), Math.abs(c - sz)) > far) continue;
+          const n = (b * nz + c) * nx + a; if (been[n] >> d3 & 1) continue; been[n] |= 1 << d3; list(sec[n]); q.push(n * 8 + d3);
+        }
+      }
     }
   };
   const SKY = { conservatory: [[.72, .85, 1], [.42, .64, 1], 0], other: [[.03, .025, .07], [.015, .012, .045], 1] };
@@ -828,7 +841,7 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
     const hb = block(Math.floor(eye[0]), Math.floor(eye[1]), Math.floor(eye[2])), sea = hb && hb.w && eye[1] % 1 >= 0 && (eye[1] - Math.floor(eye[1]) < (hb.h ? hb.h / 9 : .89) || wetAbove()) ? hb.w : 0, S = SKY[G.id] || SKY.other, near2 = G.id == 'conservatory' ? [120, 260] : [90, 230], fog = sea == 1 ? [.05, .17, .32] : sea == 2 ? [.6, .16, .02] : S[0], fr = sea == 1 ? [0, 34] : sea == 2 ? [0, 2] : (slim ? [70, 130] : near2).map(v => v * reachF);
     root.classList.toggle('sea', sea == 1);
     gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.depthMask(true); gl.clearColor(...fog, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!sea) { gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.uniformMatrix4fv(sky.u.inv, false, invert(m)); gl.uniform3fv(sky.u.lo, S[0]); gl.uniform3fv(sky.u.hi, S[1]); gl.uniform1f(sky.u.night, S[2]); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3) }
+    if (!sea) { gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.uniformMatrix4fv(sky.u.inv, false, invert(m)); /* with a short view the sky is as plain as the haze, or far walls would look cut away */ const near = slim || reachF < 1; gl.uniform3fv(sky.u.lo, S[0]); gl.uniform3fv(sky.u.hi, near ? S[0] : S[1]); gl.uniform1f(sky.u.night, near ? .5 : S[2]); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3) }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE); reach();
     const pl = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1]].map(([i, s]) => { const a = [m[3] + s * m[i], m[7] + s * m[4 + i], m[11] + s * m[8 + i], m[15] + s * m[12 + i]]; const n = Math.hypot(a[0], a[1], a[2]); return a.map(v => v / n) }), list = [], ox = G.O[0] - eye[0] + 8, oy = G.O[1] - eye[1] + 8, oz = G.O[2] - eye[2] + 8;
     for (const s of G.list) { const x = s.x * 16 + ox, y = s.y * 16 + oy, z = s.z * 16 + oz, d = x * x + y * y + z * z; if (d > (fr[1] + 14) ** 2) continue; let ok = true; for (const q of pl) if (q[0] * x + q[1] * y + q[2] * z + q[3] < -8.2 * (Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]))) { ok = false; break } if (ok) { s.d = d; list.push(s) } } list.sort((a, b) => a.d - b.d);
@@ -945,7 +958,7 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
   // -------------------------------------------------------------- off we go: the hub behind the title, seen from the air
   await script('blocks'); const b = reply('blocks'); worker.postMessage({ t: 'blocks', b: CREST_PLAY.blocks }); const r = await b; blocks = r.blocks; TEX = r.tex; await pictures(); try { await Promise.race([Promise.all([document.fonts.load(FONT), document.fonts.load('600 40px Fredoka')]), new Promise(r => setTimeout(r, 1500))]) } catch {}
   wipe(); requestAnimationFrame(frame); const first = opt.start || 'hub';
-  const api = { snap: () => { draw(ticks + .5, .5); return cv.toDataURL('image/jpeg', .9) }, go, me, quit, get G() { return G }, get stat() { return stat }, set, warp, keys, tick, get ticks() { return ticks }, title, pause, close, set cine(f) { cine = f }, fits, block, folk, press, get talking() { return talking }, slow: () => slow };
+  const api = { view: () => draw(ticks + .5, 1), snap: () => { draw(ticks + .5, .5); return cv.toDataURL('image/jpeg', .9) }, go, me, quit, get G() { return G }, get stat() { return stat }, set, warp, keys, tick, get ticks() { return ticks }, title, pause, close, set cine(f) { cine = f }, fits, block, folk, press, get talking() { return talking }, slow: () => slow };
   if (first == 'hub' && !opt.skip) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     cine = t => { const a = Math.sin((calm ? 0 : t) * .006) * 5; return { p: [.5 + a, 20.6, 61.5], yaw: 180 - a * 1.1, pitch: -9 } };
