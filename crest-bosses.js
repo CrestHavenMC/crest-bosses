@@ -1093,9 +1093,9 @@ document.readyState == 'loading' ? addEventListener('DOMContentLoaded', soon) : 
   short: "Wick",
   place: "The Warden's companion",
   lore: [
-    "Long before anyone called him the Warden, the Caretaker lit the lamps of the Cradle by himself every night. One winter a sooty little stray, about the size of a cat, crept under the last lamp to get warm. The Caretaker sat down beside him and shared his supper.",
-    "The next evening the stray was waiting at the first lamp. The Caretaker named him Wick, and from then on they did the rounds together.",
-    "On the night the Anchor cracked, the lamps went dark and Wick lost his friend. Maren, Keeper of Lights, found him on the stairs, all alone and so cold, and gave him the smallest lantern from his pack to keep warm. Wick never let go of it, and it has been his tail ever since.",
+    "Long before anyone called him the Warden, the Caretaker sat by an open fire in the Cradle every night, all alone. One winter a sooty little stray, about the size of a cat, crept up to the fire to get warm. The Caretaker made room for him and shared his supper.",
+    "The next evening the stray was back before the fire was lit. The Caretaker named him Wick, and after that neither of them sat alone.",
+    "On the night the Anchor cracked, the fire went out and Wick lost his friend. Maren, Keeper of Lights, found him on the stairs, all alone and so cold, and gave him the smallest lantern from his pack to keep warm. Wick never let go of it, and it has been his tail ever since.",
     "He will walk with you to the titans, because he wants them to be well, but he stops at the last door. He won't help anyone hurt his friend. He can't talk, so nobody knows what he saw that night.",
   ],
   costumes: ["Little Cupid", "Bunny", "Bat", "Elf"],
