@@ -1036,7 +1036,7 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
   };
   const SKY = { conservatory: [[.72, .85, 1], [.42, .64, 1], 0], other: [[.03, .025, .07], [.015, .012, .045], 1] };
   const draw = (now, al) => {
-    const dpr = Math.min(devicePixelRatio || 1, slim ? 2 : 1.5) * scale, w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr)); if (cv.width != w || cv.height != h) { cv.width = w; cv.height = h }
+    const dpr = Math.min(devicePixelRatio || 1, slim ? 2 : 1.5) * scale * haze, w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr)); if (cv.width != w || cv.height != h) { cv.width = w; cv.height = h }
     const bob = Math.sin(me.bobT || 0) * (me.bobA || 0); eye = [me.px + (me.x - me.px) * al, me.py + (me.y - me.py) * al + me.peye + (me.eye - me.peye) * al - (me.dip || 0) + Math.abs(bob) * -.05, me.pz + (me.z - me.pz) * al];
     if (cine) { const c = cine(now); eye = c.p; me.yaw = c.yaw; me.pitch = c.pitch; me.x = me.px = c.p[0]; me.y = me.py = c.p[1] - 1.62; me.z = me.pz = c.p[2] }
     const y = me.yaw * Math.PI / 180, p = me.pitch * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
@@ -1061,6 +1061,7 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); gl.useProgram(world.p); gl.uniform1f(W.cut, 0); list.reverse(); pass(list, 'c');
     gl.disable(gl.CULL_FACE); folk.draw(1, m, fog, fr, now, al); if (fn > solidN) { F(); gl.drawElements(gl.TRIANGLES, (fn - solidN) * 6, gl.UNSIGNED_INT, solidN * 24) } gl.depthMask(true); stat = { tri: tri | 0, sections: list.length, quads: fn, scale };
   };
+  let haze = 1; // behind the logo the hub is drawn with fewer points, the blur hides it
   let stat = {}, reachF = 1, fovNow = set.fov, cine = null, perch = null, strip = null; const empty = gl.createVertexArray();
   const wetAbove = () => { const b = block(Math.floor(eye[0]), Math.floor(eye[1]) + 1, Math.floor(eye[2])); return b && b.w };
   const invert = m => { const a = m, o = new Float32Array(16), b = []; for (const [i, j] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]) b.push(a[i] * a[4 + j] - a[j] * a[4 + i]); for (const [i, j] of [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]) b.push(a[8 + i] * a[12 + j] - a[8 + j] * a[12 + i]); const [b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, bA, bB] = b, d = 1 / (b0 * bB - b1 * bA + b2 * b9 + b3 * b8 - b4 * b7 + b5 * b6);
@@ -1173,8 +1174,8 @@ vec3 q=p-eye;far=length(q);col=lamp(l.xy*255./240.)*l.z;gl_Position=m*vec4(q,1);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     cine = t => { const a = Math.sin((calm ? 0 : t) * .006) * 5; return { p: [.5 + a, 20.6, 61.5], yaw: 180 - a * 1.1, pitch: -9 } };
   }
-  const started = go(first); const play = $('.start .go'); play.disabled = true; await started; if (cine) { $('.start').hidden = false; try { perch = crestSign({ root, stop: stop.signal, folk, strip, noise, wake, ticks: () => ticks + acc / 50, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }) } catch (e) { console.error('CrestPlay', e) } } strip = null; play.disabled = false; play.textContent = 'Play';
-  const begin = id => { cine = null; perch?.end(); perch = null; $('.start').hidden = true; close(); if (id != 'hub' || !G) return go(id); warp([.5, 17, 88.5], 180); G.told.clear(); title(...NAMES.hub.slice(0, 1), 'Walk through a gate to enter a dungeon', PAL.hub) }; on(play, 'click', () => begin('hub')); if (opt.skip) close();
+  const started = go(first); const play = $('.start .go'); play.disabled = true; await started; if (cine) { $('.start').hidden = false; root.classList.add('opening'); setTimeout(() => { if (cine) haze = .6 }, 1900); try { perch = crestSign({ root, stop: stop.signal, folk, strip, noise, wake, ticks: () => ticks + acc / 50, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }) } catch (e) { console.error('CrestPlay', e) } } strip = null; play.disabled = false; play.textContent = 'Play';
+  const begin = id => { cine = null; haze = 1; root.classList.remove('opening'); perch?.end(); perch = null; $('.start').hidden = true; close(); if (id != 'hub' || !G) return go(id); warp([.5, 17, 88.5], 180); G.told.clear(); title(...NAMES.hub.slice(0, 1), 'Walk through a gate to enter a dungeon', PAL.hub) }; on(play, 'click', () => begin('hub')); if (opt.skip) close();
   api.begin = begin; return api;
 };
 const HTML = `<canvas></canvas><div class="fade on"></div><div class="aim"></div><div class="title" role="status"></div><div class="foes" hidden></div><div class="sting"></div><div class="hint" role="status"></div>
