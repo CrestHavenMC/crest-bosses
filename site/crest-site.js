@@ -117,7 +117,7 @@ setInterval(count, 20000);
 /* the playable hub and dungeons, over the page while the address ends in #play/. It sits in its own shadow so the two styles stay apart */
 let game = null, came = false, last = '';
 const leave = () => { if (came) history.back(); else location.hash = 'home' };
-const play = () => { const box = document.createElement('div'), r = box.attachShadow({mode: 'open'}), me = game = {box}, at = BASE.replace('@website/', '@d44116b5ee22e319882d8a1b994c6a75ce0442ce/') + 'play2/'; box.id = 'game'; $('footer').after(box);
+const play = () => { const box = document.createElement('div'), r = box.attachShadow({mode: 'open'}), me = game = {box}, at = BASE.replace('@website/', '@786197c147320911456fc112f0cc4fa17c9f5d8f/') + 'play2/'; box.id = 'game'; $('footer').after(box);
   for (const e of all('header,main,footer')) e.inert = true; document.documentElement.style.overflow = 'hidden';
   const css = document.createElement('link'), f = css.cloneNode(); css.rel = f.rel = 'stylesheet'; css.href = at + 'play.css'; f.href = 'https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&display=swap'; document.head.append(f); r.append(css);
   const fail = () => { if (game == me) { leave(); console.error('CrestHaven: the game could not load') } }, run = () => { if (game == me) CrestPlay.open(r, me.o = {base: at, onclose: leave}).catch(fail) };
